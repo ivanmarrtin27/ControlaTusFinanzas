@@ -3,12 +3,21 @@ import { createPortal } from 'react-dom'
 import { Button } from '@/components/ui/Button'
 import { lockBodyScroll, unlockBodyScroll } from '@/lib/bodyScrollLock'
 
+type SheetInitialFocus = 'field' | 'panel' | 'close'
+
 interface SheetProps {
   open: boolean
   title: string
   onClose: () => void
   children: ReactNode
   footer?: ReactNode
+  /**
+   * Where to place focus when the sheet opens.
+   * - `field` (default): first input/textarea/select (useful for create forms).
+   * - `panel`: dialog container — no keyboard on iOS.
+   * - `close`: header close button — no keyboard on iOS.
+   */
+  initialFocus?: SheetInitialFocus
 }
 
 const FOCUSABLE =
@@ -56,13 +65,23 @@ function clearSheetViewportStyles(root: HTMLElement) {
   root.style.removeProperty('height')
 }
 
-export function Sheet({ open, title, onClose, children, footer }: SheetProps) {
+export function Sheet({
+  open,
+  title,
+  onClose,
+  children,
+  footer,
+  initialFocus = 'field',
+}: SheetProps) {
   const rootRef = useRef<HTMLDivElement>(null)
   const panelRef = useRef<HTMLDivElement>(null)
+  const closeButtonRef = useRef<HTMLButtonElement>(null)
   const previouslyFocused = useRef<HTMLElement | null>(null)
   const onCloseRef = useRef(onClose)
+  const initialFocusRef = useRef(initialFocus)
   const titleId = useId()
   onCloseRef.current = onClose
+  initialFocusRef.current = initialFocus
 
   // Only re-run when `open` changes. Callers pass inline onClose lambdas; putting
   // onClose in deps re-ran the trap on every keystroke and stole focus from inputs.
@@ -73,13 +92,20 @@ export function Sheet({ open, title, onClose, children, footer }: SheetProps) {
     const root = rootRef.current
     const panel = panelRef.current
     const focusables = panel ? Array.from(panel.querySelectorAll<HTMLElement>(FOCUSABLE)) : []
-    // Prefer the first field, not the header "Cerrar" button.
-    const firstField =
-      focusables.find((el) => {
-        const tag = el.tagName
-        return tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT'
-      }) ?? focusables[0] ?? panel
-    firstField?.focus()
+    const mode = initialFocusRef.current
+    if (mode === 'panel') {
+      panel?.focus()
+    } else if (mode === 'close') {
+      ;(closeButtonRef.current ?? focusables[0] ?? panel)?.focus()
+    } else {
+      // Prefer the first field, not the header "Cerrar" button.
+      const firstField =
+        focusables.find((el) => {
+          const tag = el.tagName
+          return tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT'
+        }) ?? focusables[0] ?? panel
+      firstField?.focus()
+    }
 
     const onKey = (event: KeyboardEvent) => {
       if (event.key === 'Escape') {
@@ -172,7 +198,13 @@ export function Sheet({ open, title, onClose, children, footer }: SheetProps) {
       >
         <header className="sheet-header">
           <h2 id={titleId}>{title}</h2>
-          <Button variant="ghost" size="sm" onClick={onClose} aria-label="Cerrar panel">
+          <Button
+            ref={closeButtonRef}
+            variant="ghost"
+            size="sm"
+            onClick={onClose}
+            aria-label="Cerrar panel"
+          >
             Cerrar
           </Button>
         </header>

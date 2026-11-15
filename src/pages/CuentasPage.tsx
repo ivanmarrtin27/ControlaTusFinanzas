@@ -355,6 +355,7 @@ export function CuentasPage() {
         open={sheetOpen}
         title={draft.id ? 'Editar cuenta' : 'Nueva cuenta'}
         onClose={() => setSheetOpen(false)}
+        initialFocus={draft.id ? 'panel' : 'field'}
       >
         <div className="money-form">
           <Input
@@ -363,85 +364,45 @@ export function CuentasPage() {
             onChange={(e) => setDraft((d) => ({ ...d, name: e.target.value }))}
             required
           />
-          <Select
-            label="Tipo"
-            value={draft.type}
-            onChange={(e) => setDraft((d) => ({ ...d, type: e.target.value as AccountType }))}
-            options={ACCOUNT_TYPE_OPTIONS}
-          />
-          <ColorField
-            label="Color"
-            value={draft.color}
-            onChange={(color) => setDraft((d) => ({ ...d, color }))}
-          />
-          <Textarea
-            label="Descripción (opcional)"
-            value={draft.description}
-            onChange={(e) => setDraft((d) => ({ ...d, description: e.target.value }))}
-            placeholder="Notas sobre esta cuenta…"
-            rows={2}
-          />
-          <AmountInput
-            label="Saldo inicial"
-            currency={currency}
-            allowNegative
-            value={draft.opening_balance}
-            onChange={(opening_balance) => setDraft((d) => ({ ...d, opening_balance }))}
-            placeholder="0,00"
-            hint="Punto de partida. El saldo actual se deriva de este valor más movimientos y transferencias."
-          />
-          {draft.id && editingBalance != null ? (
-            <p className="muted" style={{ margin: 0, fontSize: '0.8rem' }}>
-              Saldo actual derivado:{' '}
-              <strong className="amount">{formatMoney(editingBalance, currency)}</strong>
-            </p>
-          ) : null}
-          <label className="check-row">
-            <input
-              type="checkbox"
-              className="checkbox"
-              checked={draft.is_active}
-              onChange={(e) => setDraft((d) => ({ ...d, is_active: e.target.checked }))}
-            />
-            <span>Cuenta activa</span>
-          </label>
 
           {draft.id ? (
-            <div className="form-actions" style={{ marginTop: '0.15rem' }}>
-              <Button
-                type="button"
-                variant="secondary"
-                onClick={() => {
-                  setSheetOpen(false)
-                  navigate(`/movimientos?nuevo=1&quick=income&cuenta=${draft.id}`)
-                }}
-              >
-                Añadir ingreso
-              </Button>
-              <Button
-                type="button"
-                variant="secondary"
-                onClick={() => {
-                  setSheetOpen(false)
-                  navigate(`/movimientos?transferencia=1&hacia=${draft.id}`)
-                }}
-              >
-                Transferir aquí
-              </Button>
-            </div>
-          ) : null}
-
-          {draft.id ? (
-            <div className="reconcile-box">
-              {!reconcileMode ? (
-                <>
-                  <p className="muted">
-                    Para meter dinero usa «Añadir ingreso» o «Transferir aquí». «Actualizar saldo»
-                    solo si el banco no coincide: crea un ajuste sin borrar historial.
+            <section className="account-money-actions" aria-labelledby="account-money-actions-title">
+              <div className="account-money-actions-head">
+                <h3 id="account-money-actions-title" className="account-money-actions-title">
+                  Acciones de dinero
+                </h3>
+                {editingBalance != null ? (
+                  <p className="account-money-actions-balance">
+                    Saldo actual:{' '}
+                    <strong className="amount">{formatMoney(editingBalance, currency)}</strong>
                   </p>
+                ) : null}
+              </div>
+              {!reconcileMode ? (
+                <div className="account-money-actions-buttons">
                   <Button
                     type="button"
-                    variant="secondary"
+                    block
+                    onClick={() => {
+                      setSheetOpen(false)
+                      navigate(`/movimientos?nuevo=1&quick=income&cuenta=${draft.id}`)
+                    }}
+                  >
+                    Añadir ingreso
+                  </Button>
+                  <Button
+                    type="button"
+                    block
+                    onClick={() => {
+                      setSheetOpen(false)
+                      navigate(`/movimientos?transferencia=1&hacia=${draft.id}`)
+                    }}
+                  >
+                    Transferir aquí
+                  </Button>
+                  <Button
+                    type="button"
+                    block
                     onClick={() => {
                       setReconcileMode(true)
                       setTargetBalance(numberToAmountInput(editingBalance ?? 0))
@@ -450,9 +411,13 @@ export function CuentasPage() {
                   >
                     Actualizar saldo
                   </Button>
-                </>
+                  <p className="muted account-money-actions-hint">
+                    Usa ingreso o transferencia para meter dinero. «Actualizar saldo» solo si el
+                    banco no coincide: crea un ajuste sin borrar historial.
+                  </p>
+                </div>
               ) : (
-                <>
+                <div className="reconcile-box">
                   <AmountInput
                     label="Saldo real (objetivo)"
                     currency={currency}
@@ -489,10 +454,47 @@ export function CuentasPage() {
                       {saving ? 'Ajustando…' : 'Confirmar ajuste'}
                     </Button>
                   </div>
-                </>
+                </div>
               )}
-            </div>
+            </section>
           ) : null}
+
+          <Select
+            label="Tipo"
+            value={draft.type}
+            onChange={(e) => setDraft((d) => ({ ...d, type: e.target.value as AccountType }))}
+            options={ACCOUNT_TYPE_OPTIONS}
+          />
+          <ColorField
+            label="Color"
+            value={draft.color}
+            onChange={(color) => setDraft((d) => ({ ...d, color }))}
+          />
+          <Textarea
+            label="Descripción (opcional)"
+            value={draft.description}
+            onChange={(e) => setDraft((d) => ({ ...d, description: e.target.value }))}
+            placeholder="Notas sobre esta cuenta…"
+            rows={2}
+          />
+          <AmountInput
+            label="Saldo inicial"
+            currency={currency}
+            allowNegative
+            value={draft.opening_balance}
+            onChange={(opening_balance) => setDraft((d) => ({ ...d, opening_balance }))}
+            placeholder="0,00"
+            hint="Punto de partida. El saldo actual se deriva de este valor más movimientos y transferencias."
+          />
+          <label className="check-row">
+            <input
+              type="checkbox"
+              className="checkbox"
+              checked={draft.is_active}
+              onChange={(e) => setDraft((d) => ({ ...d, is_active: e.target.checked }))}
+            />
+            <span>Cuenta activa</span>
+          </label>
 
           <ErrorBanner message={formError} />
 
