@@ -148,6 +148,7 @@ export function EtiquetasPage() {
       <Sheet
         open={sheetOpen}
         title={draft.id ? 'Editar etiqueta' : 'Nueva etiqueta'}
+        initialFocus="panel"
         onClose={() => setSheetOpen(false)}
         footer={
           draft.id ? (

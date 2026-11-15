@@ -264,6 +264,7 @@ export function PlantillasPage() {
       <Sheet
         open={sheetOpen}
         title={draft.id ? 'Editar plantilla' : 'Nueva plantilla'}
+        initialFocus="panel"
         onClose={() => setSheetOpen(false)}
         footer={
           draft.id ? (

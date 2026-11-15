@@ -656,6 +656,8 @@ export function MovimientosPage() {
       <Sheet
         open={sheetMode === 'transaction'}
         title={editingTx ? 'Editar movimiento' : 'Nuevo movimiento'}
+        // Create ingreso/gasto: TransactionForm autofocuses amount. Edit: no keyboard.
+        initialFocus="panel"
         onClose={() => {
           setSheetMode(null)
           setEditingTx(null)
@@ -730,6 +732,7 @@ export function MovimientosPage() {
       <Sheet
         open={sheetMode === 'transfer'}
         title={editingTransfer ? 'Editar transferencia' : 'Nueva transferencia'}
+        initialFocus="panel"
         onClose={() => {
           setSheetMode(null)
           setEditingTransfer(null)

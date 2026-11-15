@@ -125,6 +125,8 @@ export function TransactionForm({
     })
   }, [accounts, isEdit, initial?.account_id])
 
+  // Intentional: only Añadir ingreso/gasto (create) autofocuses amount → keyboard OK.
+  // Editar movimiento must not open the keyboard on sheet open.
   useEffect(() => {
     if (isEdit) return
     const node = amountRef.current

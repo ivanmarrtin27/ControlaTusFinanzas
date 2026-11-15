@@ -334,6 +334,7 @@ export function RecurringPanel({
       <Sheet
         open={sheetOpen}
         title={draft.id ? 'Editar recurrente' : 'Nuevo recurrente'}
+        initialFocus="panel"
         onClose={() => setSheetOpen(false)}
         footer={
           <div className="form-actions">

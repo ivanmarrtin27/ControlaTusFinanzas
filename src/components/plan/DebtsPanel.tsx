@@ -369,6 +369,7 @@ export function DebtsPanel({
               ? 'Editar deuda'
               : 'Nueva deuda'
         }
+        initialFocus="panel"
         onClose={() => setSheetOpen(false)}
         footer={
           <div className="form-actions">

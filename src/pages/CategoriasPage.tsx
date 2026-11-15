@@ -240,6 +240,7 @@ export function CategoriasPage() {
       <Sheet
         open={sheetOpen}
         title={draft.id ? 'Editar categoría' : 'Nueva categoría'}
+        initialFocus="panel"
         onClose={() => setSheetOpen(false)}
       >
         <div className="money-form">

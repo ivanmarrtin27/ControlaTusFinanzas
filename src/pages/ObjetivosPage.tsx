@@ -344,6 +344,7 @@ export function ObjetivosPage() {
               ? 'Editar objetivo'
               : 'Nuevo objetivo'
         }
+        initialFocus="panel"
         onClose={() => setSheetOpen(false)}
         footer={
           <div className="form-actions">

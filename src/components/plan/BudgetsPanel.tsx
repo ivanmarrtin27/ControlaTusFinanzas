@@ -212,6 +212,7 @@ export function BudgetsPanel({
       <Sheet
         open={sheetOpen}
         title={draft.id ? 'Editar límite' : 'Nuevo límite'}
+        initialFocus="panel"
         onClose={() => setSheetOpen(false)}
         footer={
           <div className="form-actions">

@@ -355,7 +355,7 @@ export function CuentasPage() {
         open={sheetOpen}
         title={draft.id ? 'Editar cuenta' : 'Nueva cuenta'}
         onClose={() => setSheetOpen(false)}
-        initialFocus={draft.id ? 'panel' : 'field'}
+        initialFocus="panel"
       >
         <div className="money-form">
           <Input
@@ -379,30 +379,28 @@ export function CuentasPage() {
                 ) : null}
               </div>
               {!reconcileMode ? (
-                <div className="account-money-actions-buttons">
+                <div className="account-money-actions-buttons account-money-actions-buttons--3">
                   <Button
                     type="button"
-                    block
                     onClick={() => {
                       setSheetOpen(false)
                       navigate(`/movimientos?nuevo=1&quick=income&cuenta=${draft.id}`)
                     }}
                   >
-                    Añadir ingreso
+                    Ingreso
                   </Button>
                   <Button
                     type="button"
-                    block
                     onClick={() => {
                       setSheetOpen(false)
                       navigate(`/movimientos?transferencia=1&hacia=${draft.id}`)
                     }}
                   >
-                    Transferir aquí
+                    Transferir
                   </Button>
                   <Button
                     type="button"
-                    block
+                    className="account-money-action-wide"
                     onClick={() => {
                       setReconcileMode(true)
                       setTargetBalance(numberToAmountInput(editingBalance ?? 0))

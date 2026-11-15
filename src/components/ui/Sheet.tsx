@@ -13,9 +13,12 @@ interface SheetProps {
   footer?: ReactNode
   /**
    * Where to place focus when the sheet opens.
-   * - `field` (default): first input/textarea/select (useful for create forms).
-   * - `panel`: dialog container — no keyboard on iOS.
+   * - `panel` (default): dialog container — no keyboard on iOS.
+   * - `field`: first input/textarea/select (only for Añadir ingreso/gasto if needed).
    * - `close`: header close button — no keyboard on iOS.
+   *
+   * Prefer `panel` everywhere except intentional money-entry flows. TransactionForm
+   * already autofocuses the amount on create ingreso/gasto.
    */
   initialFocus?: SheetInitialFocus
 }
@@ -71,7 +74,7 @@ export function Sheet({
   onClose,
   children,
   footer,
-  initialFocus = 'field',
+  initialFocus = 'panel',
 }: SheetProps) {
   const rootRef = useRef<HTMLDivElement>(null)
   const panelRef = useRef<HTMLDivElement>(null)
