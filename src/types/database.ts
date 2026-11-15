@@ -24,6 +24,8 @@ export type Account = {
   type: AccountType
   color: string
   opening_balance: number
+  /** Optional free-text note shown on account list / edit. */
+  description: string | null
   is_active: boolean
   created_at: string
   updated_at: string
@@ -206,6 +208,7 @@ type Tables = {
       type?: AccountType
       color?: string
       opening_balance?: number
+      description?: string | null
       is_active?: boolean
       created_at?: string
       updated_at?: string
@@ -215,6 +218,7 @@ type Tables = {
       type?: AccountType
       color?: string
       opening_balance?: number
+      description?: string | null
       is_active?: boolean
       updated_at?: string
     }

@@ -1,5 +1,6 @@
 import { useMemo, useState } from 'react'
 import { ProgressBar } from '@/components/plan/ProgressBar'
+import { AmountInput } from '@/components/ui/AmountInput'
 import { Button } from '@/components/ui/Button'
 import { EmptyState } from '@/components/ui/EmptyState'
 import { ErrorBanner } from '@/components/ui/ErrorBanner'
@@ -8,7 +9,7 @@ import { Select } from '@/components/ui/Select'
 import { Sheet } from '@/components/ui/Sheet'
 import { MoneyListSkeleton } from '@/components/ui/Skeleton'
 import { useToast } from '@/contexts/ToastContext'
-import { formatMoney } from '@/lib/currency'
+import { formatMoney, numberToAmountInput, parseUserAmount } from '@/lib/currency'
 import { toDateInputValue } from '@/lib/dates'
 import { DEBT_DIRECTION_LABELS, DEBT_STATUS_LABELS } from '@/lib/labels'
 import { MoneyApiError } from '@/lib/moneyApi'
@@ -111,8 +112,8 @@ export function DebtsPanel({
       id: debt.id,
       direction: debt.direction,
       person_name: debt.person_name,
-      principal: String(debt.principal),
-      remaining: String(debt.remaining),
+      principal: numberToAmountInput(debt.principal),
+      remaining: numberToAmountInput(debt.remaining),
       status: debt.status,
       due_date: debt.due_date ?? '',
     })
@@ -127,14 +128,14 @@ export function DebtsPanel({
       id: debt.id,
       direction: debt.direction,
       person_name: debt.person_name,
-      principal: String(debt.principal),
-      remaining: String(debt.remaining),
+      principal: numberToAmountInput(debt.principal),
+      remaining: numberToAmountInput(debt.remaining),
       status: debt.status,
       due_date: debt.due_date ?? '',
     })
     setPayDraft({
       debtId: debt.id,
-      amount: String(debt.remaining),
+      amount: numberToAmountInput(debt.remaining),
       occurred_at: toDateInputValue(),
       account_id: accountOptions[0]?.value ?? '',
       createTransaction: Boolean(accountOptions[0]),
@@ -153,13 +154,13 @@ export function DebtsPanel({
       setFormError('Indica la persona o entidad.')
       return
     }
-    const principal = Number(draft.principal.replace(',', '.'))
-    const remaining = Number(draft.remaining.replace(',', '.'))
-    if (!Number.isFinite(principal) || principal < 0) {
+    const principal = parseUserAmount(draft.principal)
+    const remaining = parseUserAmount(draft.remaining)
+    if (principal == null || principal < 0) {
       setFormError('Principal no válido.')
       return
     }
-    if (!Number.isFinite(remaining) || remaining < 0) {
+    if (remaining == null || remaining < 0) {
       setFormError('Pendiente no válido.')
       return
     }
@@ -208,8 +209,8 @@ export function DebtsPanel({
     if (!userId || !payDraft || !draft.id) return
     const debt = debts.find((d) => d.id === draft.id)
     if (!debt) return
-    const amount = Number(payDraft.amount.replace(',', '.'))
-    if (!Number.isFinite(amount) || amount <= 0) {
+    const amount = parseUserAmount(payDraft.amount)
+    if (amount == null || amount <= 0) {
       setFormError('Importe no válido.')
       return
     }
@@ -394,16 +395,14 @@ export function DebtsPanel({
           {mode === 'pay' && payDraft ? (
             <>
               <p className="muted" style={{ margin: 0 }}>
-                Pendiente: {formatMoney(Number(draft.remaining) || 0, currency)}
+                Pendiente: {formatMoney(parseUserAmount(draft.remaining) ?? 0, currency)}
               </p>
-              <Input
+              <AmountInput
                 label="Importe del pago"
-                type="number"
-                inputMode="decimal"
-                min="0"
-                step="0.01"
+                currency={currency}
                 value={payDraft.amount}
-                onChange={(e) => setPayDraft((p) => (p ? { ...p, amount: e.target.value } : p))}
+                onChange={(amount) => setPayDraft((p) => (p ? { ...p, amount } : p))}
+                placeholder="0,00"
               />
               <Input
                 label="Fecha"
@@ -454,30 +453,25 @@ export function DebtsPanel({
                 value={draft.person_name}
                 onChange={(e) => setDraft((d) => ({ ...d, person_name: e.target.value }))}
               />
-              <Input
+              <AmountInput
                 label="Importe total"
-                type="number"
-                inputMode="decimal"
-                min="0"
-                step="0.01"
+                currency={currency}
                 value={draft.principal}
-                onChange={(e) => {
-                  const value = e.target.value
+                onChange={(value) => {
                   setDraft((d) => ({
                     ...d,
                     principal: value,
                     remaining: d.id ? d.remaining : value,
                   }))
                 }}
+                placeholder="0,00"
               />
-              <Input
+              <AmountInput
                 label="Pendiente"
-                type="number"
-                inputMode="decimal"
-                min="0"
-                step="0.01"
+                currency={currency}
                 value={draft.remaining}
-                onChange={(e) => setDraft((d) => ({ ...d, remaining: e.target.value }))}
+                onChange={(remaining) => setDraft((d) => ({ ...d, remaining }))}
+                placeholder="0,00"
               />
               <Input
                 label="Fecha de vencimiento (opcional)"

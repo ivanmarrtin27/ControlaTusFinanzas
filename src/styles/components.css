@@ -222,7 +222,7 @@
   align-items: center;
   justify-content: center;
   gap: 0.35rem;
-  padding: 0.25rem 0.75rem;
+  padding: 0.3rem 0.85rem;
   border-radius: var(--radius-full);
   font-family: var(--font-body);
   font-size: var(--text-chip);
@@ -232,19 +232,21 @@
   background: var(--surface-elevated);
   color: var(--text);
   border: 1px solid transparent;
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, #fff 5%, transparent);
 }
 
 button.chip {
   min-height: var(--tap-min);
-  padding: 0.4rem 1rem;
+  padding: 0.45rem 1.05rem;
   font-weight: 600;
   letter-spacing: 0.01em;
-  border-color: color-mix(in srgb, #fff 7%, transparent);
+  border-color: color-mix(in srgb, #fff 8%, transparent);
   cursor: pointer;
   transition:
     background var(--transition),
     color var(--transition),
     border-color var(--transition),
+    box-shadow var(--transition),
     transform var(--transition);
 }
 
@@ -266,7 +268,62 @@ button.chip:active {
   background: var(--text);
   color: #000000;
   border-color: transparent;
+  box-shadow: none;
   font-weight: 700;
+}
+
+.amount-input-wrap {
+  display: flex;
+  align-items: stretch;
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  background: var(--surface-elevated);
+  border: 1px solid transparent;
+  border-radius: var(--radius);
+  transition:
+    border-color var(--transition),
+    background var(--transition);
+}
+
+.amount-input-wrap:hover {
+  background: color-mix(in srgb, var(--surface-elevated) 85%, #fff 8%);
+}
+
+.amount-input-wrap:focus-within {
+  border-color: var(--text);
+  background: var(--surface-elevated);
+}
+
+.amount-input-wrap-invalid {
+  border-color: var(--danger);
+}
+
+.amount-input-prefix {
+  display: grid;
+  place-items: center;
+  flex: 0 0 auto;
+  min-width: 2.25rem;
+  padding: 0 0.15rem 0 0.75rem;
+  font-family: var(--font-mono, var(--font-display));
+  font-size: 0.95rem;
+  font-weight: 700;
+  color: var(--accent);
+  user-select: none;
+}
+
+.amount-input-wrap .amount-input {
+  border: none;
+  background: transparent;
+  border-radius: 0 var(--radius) var(--radius) 0;
+  padding-left: 0.35rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.amount-input-wrap .amount-input:hover,
+.amount-input-wrap .amount-input:focus {
+  background: transparent;
+  border-color: transparent;
 }
 
 /* Dual CTA pair — header / empty states (shared, mobile-first) */
@@ -729,7 +786,10 @@ button.chip:active {
 .chip-row {
   display: flex;
   flex-wrap: wrap;
-  gap: 0.5rem;
+  justify-content: center;
+  align-items: center;
+  gap: 0.55rem;
+  width: 100%;
   min-width: 0;
   max-width: 100%;
 }
@@ -738,6 +798,7 @@ button.chip:active {
 .chip-row-scroll,
 .chip-row.template-chips {
   flex-wrap: nowrap;
+  justify-content: safe center;
   width: 100%;
   max-width: 100%;
   min-width: 0;
@@ -921,6 +982,15 @@ button.chip:active {
   font-size: var(--text-md);
   font-weight: 700;
   color: var(--text);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.money-row-main .money-row-desc {
+  display: block;
+  font-size: var(--text-sm);
+  line-height: var(--lh-tight);
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;

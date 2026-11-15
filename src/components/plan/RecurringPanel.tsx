@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react'
+import { AmountInput } from '@/components/ui/AmountInput'
 import { Button } from '@/components/ui/Button'
 import { Card } from '@/components/ui/Card'
 import { EmptyState } from '@/components/ui/EmptyState'
@@ -8,7 +9,7 @@ import { Select } from '@/components/ui/Select'
 import { Sheet } from '@/components/ui/Sheet'
 import { MoneyListSkeleton } from '@/components/ui/Skeleton'
 import { useToast } from '@/contexts/ToastContext'
-import { formatMoney } from '@/lib/currency'
+import { formatMoney, numberToAmountInput, parseUserAmount } from '@/lib/currency'
 import { formatShortDate, toDateInputValue } from '@/lib/dates'
 import {
   RECURRING_FREQUENCY_LABELS,
@@ -119,7 +120,7 @@ export function RecurringPanel({
     setDraft({
       id: rule.id,
       type: rule.type,
-      amount: String(rule.amount),
+      amount: numberToAmountInput(rule.amount),
       concept: rule.concept,
       account_id: rule.account_id ?? '',
       category_id: rule.category_id ?? '',
@@ -141,8 +142,8 @@ export function RecurringPanel({
       setFormError('El concepto es obligatorio.')
       return
     }
-    const amount = Number(draft.amount.replace(',', '.'))
-    if (!Number.isFinite(amount) || amount <= 0) {
+    const amount = parseUserAmount(draft.amount)
+    if (amount == null || amount <= 0) {
       setFormError('Importe no válido.')
       return
     }
@@ -376,14 +377,12 @@ export function RecurringPanel({
             value={draft.concept}
             onChange={(e) => setDraft((d) => ({ ...d, concept: e.target.value }))}
           />
-          <Input
+          <AmountInput
             label="Importe"
-            type="number"
-            inputMode="decimal"
-            min="0"
-            step="0.01"
+            currency={currency}
             value={draft.amount}
-            onChange={(e) => setDraft((d) => ({ ...d, amount: e.target.value }))}
+            onChange={(amount) => setDraft((d) => ({ ...d, amount }))}
+            placeholder="0,00"
           />
           <Select
             label="Cuenta"

@@ -712,6 +712,7 @@ export function MovimientosPage() {
           formId={TX_FORM_ID}
           showActions={false}
           onBusyChange={setTxBusy}
+          currency={currency}
           accounts={money.accounts}
           categories={money.categories}
           tags={money.tags}
@@ -775,6 +776,7 @@ export function MovimientosPage() {
           formId={TRANSFER_FORM_ID}
           showActions={false}
           onBusyChange={setTransferBusy}
+          currency={currency}
           accounts={money.accounts}
           initial={editingTransfer ?? transferPrefill ?? undefined}
           submitLabel={editingTransfer ? 'Guardar cambios' : 'Transferir'}

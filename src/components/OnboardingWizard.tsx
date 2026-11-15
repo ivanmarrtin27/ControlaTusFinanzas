@@ -3,12 +3,14 @@ import {
   TransactionForm,
   type TransactionSubmitValues,
 } from '@/components/money/TransactionForm'
+import { AmountInput } from '@/components/ui/AmountInput'
 import { Button } from '@/components/ui/Button'
 import { ColorField } from '@/components/ui/ColorField'
 import { ErrorBanner } from '@/components/ui/ErrorBanner'
 import { Input } from '@/components/ui/Input'
 import { Select } from '@/components/ui/Select'
 import { useToast } from '@/contexts/ToastContext'
+import { parseUserAmount } from '@/lib/currency'
 import { ACCOUNT_TYPE_OPTIONS } from '@/lib/labels'
 import {
   createAccount,
@@ -53,7 +55,7 @@ export function OnboardingWizard({
   const [accountName, setAccountName] = useState('Efectivo')
   const [accountType, setAccountType] = useState<AccountType>('cash')
   const [accountColor, setAccountColor] = useState('#1DB954')
-  const [openingBalance, setOpeningBalance] = useState('0')
+  const [openingBalance, setOpeningBalance] = useState('')
 
   useEffect(() => {
     if (!userId || loading || !configured) return
@@ -84,8 +86,9 @@ export function OnboardingWizard({
       setFormError('El nombre es obligatorio.')
       return
     }
-    const opening = Number(openingBalance.replace(',', '.'))
-    if (!Number.isFinite(opening)) {
+    const opening =
+      openingBalance.trim() === '' ? 0 : parseUserAmount(openingBalance)
+    if (opening == null) {
       setFormError('Saldo inicial no válido.')
       return
     }
@@ -181,11 +184,13 @@ export function OnboardingWizard({
             options={ACCOUNT_TYPE_OPTIONS}
           />
           <ColorField label="Color" value={accountColor} onChange={setAccountColor} />
-          <Input
+          <AmountInput
             label="Saldo inicial"
-            inputMode="decimal"
+            currency="EUR"
+            allowNegative
             value={openingBalance}
-            onChange={(e) => setOpeningBalance(e.target.value)}
+            onChange={setOpeningBalance}
+            placeholder="0,00"
           />
           <ErrorBanner message={formError} />
           <div className="form-actions">

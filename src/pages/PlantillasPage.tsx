@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from 'react'
 import { ConfigBanner } from '@/components/money/ConfigBanner'
+import { AmountInput } from '@/components/ui/AmountInput'
 import { Button } from '@/components/ui/Button'
 import { EmptyState } from '@/components/ui/EmptyState'
 import { ErrorBanner } from '@/components/ui/ErrorBanner'
@@ -11,7 +12,7 @@ import { Textarea } from '@/components/ui/Textarea'
 import { useAuth } from '@/contexts/AuthContext'
 import { useToast } from '@/contexts/ToastContext'
 import { useMoneyData } from '@/hooks/useMoneyData'
-import { formatMoney } from '@/lib/currency'
+import { formatMoney, numberToAmountInput, parseUserAmount } from '@/lib/currency'
 import { MoneyApiError } from '@/lib/moneyApi'
 import {
   createTemplate,
@@ -91,7 +92,7 @@ export function PlantillasPage() {
       id: tpl.id,
       name: tpl.name,
       type: tpl.type,
-      amount: String(tpl.amount),
+      amount: numberToAmountInput(tpl.amount),
       account_id: tpl.account_id ?? '',
       category_id: tpl.category_id ?? '',
       note: tpl.note ?? '',
@@ -111,8 +112,8 @@ export function PlantillasPage() {
       setFormError('El nombre es obligatorio.')
       return
     }
-    const amount = Number(draft.amount.replace(',', '.'))
-    if (!Number.isFinite(amount) || amount <= 0) {
+    const amount = parseUserAmount(draft.amount)
+    if (amount == null || amount <= 0) {
       setFormError('Introduce un importe mayor que 0.')
       return
     }
@@ -307,11 +308,12 @@ export function PlantillasPage() {
               Ingreso
             </button>
           </div>
-          <Input
+          <AmountInput
             label="Importe"
-            inputMode="decimal"
+            currency={currency}
             value={draft.amount}
-            onChange={(e) => setDraft((d) => ({ ...d, amount: e.target.value }))}
+            onChange={(amount) => setDraft((d) => ({ ...d, amount }))}
+            placeholder="0,00"
             required
           />
           <Select

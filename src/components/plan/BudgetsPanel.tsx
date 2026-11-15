@@ -1,14 +1,14 @@
 import { useMemo, useState } from 'react'
+import { AmountInput } from '@/components/ui/AmountInput'
 import { Button } from '@/components/ui/Button'
 import { EmptyState } from '@/components/ui/EmptyState'
 import { ErrorBanner } from '@/components/ui/ErrorBanner'
-import { Input } from '@/components/ui/Input'
 import { Select } from '@/components/ui/Select'
 import { Sheet } from '@/components/ui/Sheet'
 import { MoneyListSkeleton } from '@/components/ui/Skeleton'
 import { ProgressBar } from '@/components/plan/ProgressBar'
 import { useToast } from '@/contexts/ToastContext'
-import { formatMoney } from '@/lib/currency'
+import { formatMoney, numberToAmountInput, parseUserAmount } from '@/lib/currency'
 import {
   createBudget,
   deleteBudget,
@@ -81,7 +81,7 @@ export function BudgetsPanel({
     setDraft({
       id: item.budget.id,
       category_id: item.budget.category_id,
-      amount_limit: String(item.budget.amount_limit),
+      amount_limit: numberToAmountInput(item.budget.amount_limit),
     })
     setFormError(null)
     setSheetOpen(true)
@@ -96,8 +96,8 @@ export function BudgetsPanel({
       setFormError('Elige una categoría.')
       return
     }
-    const limit = Number(draft.amount_limit.replace(',', '.'))
-    if (!Number.isFinite(limit) || limit < 0) {
+    const limit = parseUserAmount(draft.amount_limit)
+    if (limit == null || limit < 0) {
       setFormError('Importe no válido.')
       return
     }
@@ -238,14 +238,12 @@ export function BudgetsPanel({
             options={categoryOptions}
             placeholder={categoryOptions.length ? undefined : 'No hay categorías disponibles'}
           />
-          <Input
+          <AmountInput
             label="Límite mensual"
-            type="number"
-            inputMode="decimal"
-            min="0"
-            step="0.01"
+            currency={currency}
             value={draft.amount_limit}
-            onChange={(e) => setDraft((d) => ({ ...d, amount_limit: e.target.value }))}
+            onChange={(amount_limit) => setDraft((d) => ({ ...d, amount_limit }))}
+            placeholder="0,00"
           />
           <p className="field-hint">Periodo: {periodLabel} (día 1 del mes).</p>
         </div>

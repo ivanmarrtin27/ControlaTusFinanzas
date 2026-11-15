@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react'
 import { ProgressBar } from '@/components/plan/ProgressBar'
 import { ConfigBanner } from '@/components/money/ConfigBanner'
+import { AmountInput } from '@/components/ui/AmountInput'
 import { Button } from '@/components/ui/Button'
 import { ColorField } from '@/components/ui/ColorField'
 import { EmptyState } from '@/components/ui/EmptyState'
@@ -12,7 +13,7 @@ import { MoneyListSkeleton } from '@/components/ui/Skeleton'
 import { useAuth } from '@/contexts/AuthContext'
 import { useToast } from '@/contexts/ToastContext'
 import { usePlanData } from '@/hooks/usePlanData'
-import { formatMoney, parseUserAmount } from '@/lib/currency'
+import { formatMoney, numberToAmountInput, parseUserAmount } from '@/lib/currency'
 import { formatShortDate, toDateInputValue } from '@/lib/dates'
 import { GOAL_STATUS_LABELS } from '@/lib/labels'
 import { MoneyApiError } from '@/lib/moneyApi'
@@ -91,8 +92,8 @@ export function ObjetivosPage() {
     setDraft({
       id: goal.id,
       name: goal.name,
-      target_amount: String(goal.target_amount),
-      current_amount: String(goal.current_amount),
+      target_amount: numberToAmountInput(goal.target_amount),
+      current_amount: numberToAmountInput(goal.current_amount),
       status: goal.status,
       color: goal.color,
       deadline: goal.deadline?.slice(0, 10) ?? '',
@@ -107,8 +108,8 @@ export function ObjetivosPage() {
     setDraft({
       id: goal.id,
       name: goal.name,
-      target_amount: String(goal.target_amount),
-      current_amount: String(goal.current_amount),
+      target_amount: numberToAmountInput(goal.target_amount),
+      current_amount: numberToAmountInput(goal.current_amount),
       status: goal.status,
       color: goal.color,
       deadline: goal.deadline?.slice(0, 10) ?? '',
@@ -369,16 +370,16 @@ export function ObjetivosPage() {
           {mode === 'contribute' && contrib ? (
             <>
               <p className="muted" style={{ margin: 0 }}>
-                Progreso: {formatMoney(Number(draft.current_amount) || 0, currency)} de{' '}
-                {formatMoney(Number(draft.target_amount) || 0, currency)}
+                Progreso:{' '}
+                {formatMoney(parseUserAmount(draft.current_amount) ?? 0, currency)} de{' '}
+                {formatMoney(parseUserAmount(draft.target_amount) ?? 0, currency)}
               </p>
-              <Input
+              <AmountInput
                 label="Importe"
-                inputMode="decimal"
+                currency={currency}
                 placeholder="0,00"
                 value={contrib.amount}
-                onChange={(e) => setContrib((c) => (c ? { ...c, amount: e.target.value } : c))}
-                autoComplete="off"
+                onChange={(amount) => setContrib((c) => (c ? { ...c, amount } : c))}
               />
               <Select
                 label="Desde la cuenta"
@@ -413,22 +414,20 @@ export function ObjetivosPage() {
                 value={draft.name}
                 onChange={(e) => setDraft((d) => ({ ...d, name: e.target.value }))}
               />
-              <Input
+              <AmountInput
                 label="Meta"
-                inputMode="decimal"
+                currency={currency}
                 placeholder="0,00"
                 value={draft.target_amount}
-                onChange={(e) => setDraft((d) => ({ ...d, target_amount: e.target.value }))}
-                autoComplete="off"
+                onChange={(target_amount) => setDraft((d) => ({ ...d, target_amount }))}
               />
-              <Input
+              <AmountInput
                 label="Ahorrado ahora"
-                inputMode="decimal"
+                currency={currency}
                 placeholder="0,00"
                 value={draft.current_amount}
-                onChange={(e) => setDraft((d) => ({ ...d, current_amount: e.target.value }))}
+                onChange={(current_amount) => setDraft((d) => ({ ...d, current_amount }))}
                 hint="También puedes usar el botón Aportar desde la lista."
-                autoComplete="off"
               />
               <Input
                 label="Fecha límite (opcional)"

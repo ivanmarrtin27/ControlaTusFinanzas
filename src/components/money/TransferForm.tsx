@@ -1,8 +1,9 @@
 import { useEffect, useState, type FormEvent } from 'react'
+import { AmountInput } from '@/components/ui/AmountInput'
 import { Button } from '@/components/ui/Button'
 import { Input } from '@/components/ui/Input'
 import { Select } from '@/components/ui/Select'
-import { parseUserAmount } from '@/lib/currency'
+import { numberToAmountInput, parseUserAmount } from '@/lib/currency'
 import { dateInputToIso, toDateInputValue } from '@/lib/dates'
 import { accountOptionLabel } from '@/lib/labels'
 import type { Account, Transfer } from '@/types/database'
@@ -22,6 +23,7 @@ interface TransferFormProps {
   formId?: string
   showActions?: boolean
   onBusyChange?: (busy: boolean) => void
+  currency?: string
 }
 
 export function TransferForm({
@@ -33,6 +35,7 @@ export function TransferForm({
   formId,
   showActions = true,
   onBusyChange,
+  currency = 'EUR',
 }: TransferFormProps) {
   const active = accounts.filter(
     (a) => a.is_active || a.id === initial?.from_account_id || a.id === initial?.to_account_id,
@@ -43,7 +46,9 @@ export function TransferForm({
       active.find((a) => a.id !== (initial?.from_account_id ?? active[0]?.id))?.id ??
       '',
   )
-  const [amount, setAmount] = useState(initial?.amount != null ? String(initial.amount) : '')
+  const [amount, setAmount] = useState(
+    initial?.amount != null ? numberToAmountInput(initial.amount) : '',
+  )
   const [concept, setConcept] = useState(initial?.concept ?? '')
   const [occurredAt, setOccurredAt] = useState(toDateInputValue(initial?.occurred_at ?? new Date()))
   const [error, setError] = useState<string | null>(null)
@@ -158,14 +163,13 @@ export function TransferForm({
         />
       </div>
 
-      <Input
+      <AmountInput
         label="Importe"
         name="amount"
-        inputMode="decimal"
+        currency={currency}
         placeholder="0,00"
         value={amount}
-        onChange={(e) => setAmount(e.target.value)}
-        autoComplete="off"
+        onChange={setAmount}
       />
       <Input
         label="Fecha"

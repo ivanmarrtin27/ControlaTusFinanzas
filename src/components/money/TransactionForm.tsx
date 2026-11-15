@@ -1,10 +1,11 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react'
 import { ReceiptField } from '@/components/money/ReceiptField'
+import { AmountInput } from '@/components/ui/AmountInput'
 import { Button } from '@/components/ui/Button'
 import { Input } from '@/components/ui/Input'
 import { Select } from '@/components/ui/Select'
 import { Textarea } from '@/components/ui/Textarea'
-import { parseUserAmount } from '@/lib/currency'
+import { numberToAmountInput, parseUserAmount } from '@/lib/currency'
 import { dateInputToIso, toDateInputValue } from '@/lib/dates'
 import { accountOptionLabel } from '@/lib/labels'
 import { resolveDefaultAccountId, setLastAccountId } from '@/lib/txDefaults'
@@ -53,6 +54,7 @@ interface TransactionFormProps {
   showActions?: boolean
   /** Notify parent when saving starts/stops (for external footer buttons). */
   onBusyChange?: (busy: boolean) => void
+  currency?: string
 }
 
 function buildInitial(
@@ -65,7 +67,7 @@ function buildInitial(
   const isEdit = Boolean(initial && 'id' in initial && initial.id)
   return {
     type,
-    amount: initial?.amount != null ? String(initial.amount) : '',
+    amount: initial?.amount != null ? numberToAmountInput(initial.amount) : '',
     concept: initial?.concept ?? '',
     note: initial?.note ?? '',
     account_id: isEdit
@@ -91,6 +93,7 @@ export function TransactionForm({
   formId,
   showActions = true,
   onBusyChange,
+  currency = 'EUR',
 }: TransactionFormProps) {
   const [values, setValues] = useState(() => buildInitial(accounts, categories, initial))
   const [error, setError] = useState<string | null>(null)
@@ -253,15 +256,14 @@ export function TransactionForm({
         </div>
       ) : null}
 
-      <Input
+      <AmountInput
         ref={amountRef}
         label="Importe"
         name="amount"
-        inputMode="decimal"
+        currency={currency}
         placeholder="0,00"
         value={values.amount}
-        onChange={(e) => setValues((v) => ({ ...v, amount: e.target.value }))}
-        autoComplete="off"
+        onChange={(amount) => setValues((v) => ({ ...v, amount }))}
         enterKeyHint="next"
       />
       <Input

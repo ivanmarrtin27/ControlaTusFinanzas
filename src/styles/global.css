@@ -200,13 +200,23 @@ button {
 }
 
 .page {
-  width: min(100%, var(--content-max));
-  max-width: 100%;
+  box-sizing: border-box;
+  width: 100%;
+  max-width: min(100%, var(--content-max));
   min-width: 0;
-  margin: 0 auto;
+  margin-inline: auto;
   overflow-x: clip;
   /* Compact top on mobile: top-bar already owns safe-area + chrome. */
   padding: var(--space-sm) var(--space-md) var(--content-bottom-inset);
+}
+
+.page > .stack-md,
+.page > .money-list,
+.page .money-list,
+.page .movimientos-filters,
+.page .filters-grid-compact {
+  width: 100%;
+  max-width: 100%;
 }
 
 .page-header {
@@ -324,12 +334,16 @@ button {
   }
 
   .page {
-    padding: var(--space-xl) var(--space-2xl) var(--space-3xl);
+    /* Fill the rail's content column homogeneously; clamp side padding to viewport */
+    width: 100%;
+    max-width: min(100%, var(--content-max));
+    padding: var(--space-xl) clamp(var(--space-lg), 2.5vw, var(--space-3xl)) var(--space-3xl);
   }
 
   .page-header {
     gap: var(--space-xs);
     margin-bottom: var(--space-md);
+    width: 100%;
   }
 
   .page-header h1 {
@@ -341,9 +355,17 @@ button {
   .page-header-greeting {
     font-size: var(--text-md);
     line-height: var(--lh-body);
+    max-width: none;
   }
 
   .page-header.page-header-row {
     flex-wrap: wrap;
+    width: 100%;
+  }
+
+  .page .btn,
+  .page .header-actions,
+  .page .action-pair {
+    max-width: 100%;
   }
 }

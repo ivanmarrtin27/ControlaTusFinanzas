@@ -1,6 +1,20 @@
 # Plan de implementación — ControlaTusFinanzas
 
-**Estado:** fases **0–6 implementadas** (v1 completa en el repo). **UX dens./utilidad fases 1–6 completas.** **Control financiero A–C + Importar extracto (fase 3) hechas.** Aplicar migraciones SQL en tu proyecto Supabase; proyecto remoto puede estar INACTIVE. Deploy: preparar Vercel (ver README).  
+**Estado:** fases **0–6 implementadas** (v1 completa en el repo). **UX dens./utilidad fases 1–6 completas.** **Control financiero A–C + Importar extracto (fase 3) hechas.** **Oleada UX Nov 2026 (descripción cuentas, importes ES, transferencias, chips centrados, layout escritorio) hecha.** Migración `accounts.description` aplicada en Supabase (`zvxhndvvslsdgbfjlqms`). Deploy: Vercel prod.  
+
+---
+
+## Oleada UX — Nov 2026
+
+| Fase | Alcance | Estado |
+|---|---|---|
+| **1 · Cuentas descripción** | Campo opcional `description` en cuentas (formulario + lista); migración SQL | **Hecha** |
+| **2 · Importes** | Prefijo €, formato ES (1.234,56), sin ceros a la izquierda; `AmountInput` + `parseUserAmount` | **Hecha** |
+| **3 · Transferencias** | CTA Transferir en Cuentas + Inicio + Movimientos; sheet TransferForm | **Hecha** |
+| **4 · Chips móvil** | Filas de filtro centradas y más pulidas (Categorías y app-wide) | **Hecha** |
+| **5 · Escritorio** | `.page` a ancho útil homogéneo en la columna principal | **Hecha** |
+
+
 **Referencia funcional (no visual/copyright):** [controlfinancieroapp.es](https://controlfinancieroapp.es/)  
 **Diseño:** Green Deck (DM Sans / JetBrains Mono, dark Spotify-like, acento verde configurable).
 

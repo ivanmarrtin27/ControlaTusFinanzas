@@ -2,19 +2,21 @@ import { useMemo, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { DeltaBadge } from '@/components/money/DeltaBadge'
 import { ConfigBanner } from '@/components/money/ConfigBanner'
+import { AmountInput } from '@/components/ui/AmountInput'
 import { Button } from '@/components/ui/Button'
 import { Card } from '@/components/ui/Card'
 import { ColorField } from '@/components/ui/ColorField'
 import { EmptyState } from '@/components/ui/EmptyState'
 import { ErrorBanner } from '@/components/ui/ErrorBanner'
-import { Input } from '@/components/ui/Input'
 import { Select } from '@/components/ui/Select'
 import { Sheet } from '@/components/ui/Sheet'
 import { MoneyListSkeleton } from '@/components/ui/Skeleton'
+import { Textarea } from '@/components/ui/Textarea'
+import { Input } from '@/components/ui/Input'
 import { useAuth } from '@/contexts/AuthContext'
 import { useToast } from '@/contexts/ToastContext'
 import { useMoneyData } from '@/hooks/useMoneyData'
-import { formatMoney } from '@/lib/currency'
+import { formatMoney, numberToAmountInput, parseUserAmount } from '@/lib/currency'
 import {
   accountDeltaSince,
   formatDeltaAbsolute,
@@ -37,6 +39,7 @@ type Draft = {
   type: AccountType
   color: string
   opening_balance: string
+  description: string
   is_active: boolean
 }
 
@@ -44,7 +47,8 @@ const emptyDraft = (): Draft => ({
   name: '',
   type: 'bank',
   color: '#1DB954',
-  opening_balance: '0',
+  opening_balance: '',
+  description: '',
   is_active: true,
 })
 
@@ -93,8 +97,8 @@ export function CuentasPage() {
 
   const reconcilePreview = useMemo(() => {
     if (editingBalance == null) return null
-    const target = Number(targetBalance.replace(',', '.'))
-    if (!Number.isFinite(target)) return null
+    const target = parseUserAmount(targetBalance)
+    if (target == null) return null
     return reconcileDiff(editingBalance, target)
   }, [editingBalance, targetBalance])
 
@@ -112,12 +116,13 @@ export function CuentasPage() {
       name: account.name,
       type: account.type,
       color: account.color,
-      opening_balance: String(account.opening_balance),
+      opening_balance: numberToAmountInput(account.opening_balance),
+      description: account.description ?? '',
       is_active: account.is_active,
     })
     setFormError(null)
     setReconcileMode(false)
-    setTargetBalance(String(money.balancesByAccount.get(account.id) ?? 0))
+    setTargetBalance(numberToAmountInput(money.balancesByAccount.get(account.id) ?? 0))
     setSheetOpen(true)
   }
 
@@ -131,11 +136,13 @@ export function CuentasPage() {
       setFormError('El nombre es obligatorio.')
       return
     }
-    const opening = Number(draft.opening_balance.replace(',', '.'))
-    if (!Number.isFinite(opening)) {
+    const opening =
+      draft.opening_balance.trim() === '' ? 0 : parseUserAmount(draft.opening_balance)
+    if (opening == null) {
       setFormError('Saldo inicial no válido.')
       return
     }
+    const description = draft.description.trim() || null
 
     setSaving(true)
     setFormError(null)
@@ -147,6 +154,7 @@ export function CuentasPage() {
           type: draft.type,
           color: draft.color,
           opening_balance: opening,
+          description,
           is_active: draft.is_active,
         })
       } else {
@@ -156,6 +164,7 @@ export function CuentasPage() {
           type: draft.type,
           color: draft.color,
           opening_balance: opening,
+          description,
           is_active: draft.is_active,
         })
       }
@@ -171,8 +180,8 @@ export function CuentasPage() {
 
   async function handleReconcile() {
     if (!money.userId || !draft.id || editingBalance == null) return
-    const target = Number(targetBalance.replace(',', '.'))
-    if (!Number.isFinite(target)) {
+    const target = parseUserAmount(targetBalance)
+    if (target == null) {
       setFormError('Saldo objetivo no válido.')
       return
     }
@@ -242,15 +251,24 @@ export function CuentasPage() {
           <h1>Cuentas</h1>
           <p className="page-header-lead">Bancarias, efectivo, tarjetas y otras.</p>
         </div>
-        <Button onClick={openCreate} disabled={!money.configured || !money.userId}>
-          Nueva
-        </Button>
+        <div className="header-actions action-pair">
+          <Button
+            variant="secondary"
+            onClick={() => navigate('/movimientos?transferencia=1')}
+            disabled={!money.configured || !money.userId || money.activeAccounts.length < 2}
+          >
+            Transferir
+          </Button>
+          <Button onClick={openCreate} disabled={!money.configured || !money.userId}>
+            Nueva
+          </Button>
+        </div>
       </header>
 
       <div className="stack-md">
         <ConfigBanner configured={money.configured} error={money.error} />
 
-        <div className="chip-row">
+        <div className="chip-row" role="group" aria-label="Filtrar cuentas">
           <button
             type="button"
             className={`chip${!showInactive ? ' chip-active' : ''}`}
@@ -298,6 +316,9 @@ export function CuentasPage() {
                       {ACCOUNT_TYPE_LABELS[account.type]}
                       {!account.is_active ? ' · Inactiva' : ''}
                     </span>
+                    {account.description ? (
+                      <span className="muted money-row-desc">{account.description}</span>
+                    ) : null}
                     {monthDelta ? (
                       <span className="money-row-delta">
                         <DeltaBadge
@@ -353,11 +374,20 @@ export function CuentasPage() {
             value={draft.color}
             onChange={(color) => setDraft((d) => ({ ...d, color }))}
           />
-          <Input
+          <Textarea
+            label="Descripción (opcional)"
+            value={draft.description}
+            onChange={(e) => setDraft((d) => ({ ...d, description: e.target.value }))}
+            placeholder="Notas sobre esta cuenta…"
+            rows={2}
+          />
+          <AmountInput
             label="Saldo inicial"
-            inputMode="decimal"
+            currency={currency}
+            allowNegative
             value={draft.opening_balance}
-            onChange={(e) => setDraft((d) => ({ ...d, opening_balance: e.target.value }))}
+            onChange={(opening_balance) => setDraft((d) => ({ ...d, opening_balance }))}
+            placeholder="0,00"
             hint="Punto de partida. El saldo actual se deriva de este valor más movimientos y transferencias."
           />
           {draft.id && editingBalance != null ? (
@@ -414,7 +444,7 @@ export function CuentasPage() {
                     variant="secondary"
                     onClick={() => {
                       setReconcileMode(true)
-                      setTargetBalance(String(editingBalance ?? 0))
+                      setTargetBalance(numberToAmountInput(editingBalance ?? 0))
                       setFormError(null)
                     }}
                   >
@@ -423,11 +453,13 @@ export function CuentasPage() {
                 </>
               ) : (
                 <>
-                  <Input
+                  <AmountInput
                     label="Saldo real (objetivo)"
-                    inputMode="decimal"
+                    currency={currency}
+                    allowNegative
                     value={targetBalance}
-                    onChange={(e) => setTargetBalance(e.target.value)}
+                    onChange={setTargetBalance}
+                    placeholder="0,00"
                     hint="Importe que quieres ver en la app tras el ajuste."
                   />
                   {reconcilePreview != null && Math.abs(reconcilePreview) >= 0.005 ? (

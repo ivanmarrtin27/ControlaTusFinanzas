@@ -93,9 +93,9 @@
   --shadow-glow: 0 4px 16px color-mix(in srgb, var(--accent) 35%, transparent);
   --shadow-bar: 0 -8px 24px rgba(0, 0, 0, 0.5);
 
-  /* Layout */
+  /* Layout — page fills the main column; soft cap only on ultra-wide */
   --rail-width: 15rem; /* 240px */
-  --content-max: 100rem; /* ~1600px */
+  --content-max: 90rem; /* ~1440px useful width */
   --transition: 280ms cubic-bezier(0.22, 1, 0.36, 1);
   --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
   --ease-press: cubic-bezier(0.4, 0, 0.2, 1);

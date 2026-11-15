@@ -2,10 +2,10 @@ import { useMemo, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { ProgressBar } from '@/components/plan/ProgressBar'
 import { ConfigBanner } from '@/components/money/ConfigBanner'
+import { AmountInput } from '@/components/ui/AmountInput'
 import { Button } from '@/components/ui/Button'
 import { Card } from '@/components/ui/Card'
 import { EmptyState } from '@/components/ui/EmptyState'
-import { Input } from '@/components/ui/Input'
 import { useAuth } from '@/contexts/AuthContext'
 import { usePlanData } from '@/hooks/usePlanData'
 import {
@@ -25,7 +25,7 @@ import {
   summarizePeriod,
   thisMonthRange,
 } from '@/lib/analysis'
-import { formatMoney } from '@/lib/currency'
+import { formatMoney, numberToAmountInput, parseUserAmount } from '@/lib/currency'
 import { formatShortDate } from '@/lib/dates'
 import { toNumber } from '@/lib/balances'
 import {
@@ -69,7 +69,7 @@ export function CentroFinancieroPage() {
   const [localTarget, setLocalTarget] = useState<number | null>(() => readLocalEmergencyTarget())
   const [draftTarget, setDraftTarget] = useState(() => {
     const existing = profile?.emergency_fund_target ?? readLocalEmergencyTarget()
-    return existing && existing > 0 ? String(existing) : ''
+    return existing && existing > 0 ? numberToAmountInput(existing) : ''
   })
   const [savingTarget, setSavingTarget] = useState(false)
   const [targetMessage, setTargetMessage] = useState<string | null>(null)
@@ -119,8 +119,8 @@ export function CentroFinancieroPage() {
   const cashflowSummary = useMemo(() => summarizeCashflow(cashflow), [cashflow])
 
   async function handleSaveTarget() {
-    const parsed = draftTarget.trim() === '' ? null : Number(draftTarget.replace(',', '.'))
-    if (parsed != null && (!Number.isFinite(parsed) || parsed < 0)) {
+    const parsed = draftTarget.trim() === '' ? null : parseUserAmount(draftTarget)
+    if (parsed != null && parsed < 0) {
       setTargetMessage('Introduce un importe válido o déjalo vacío para usar la sugerencia.')
       return
     }
@@ -275,19 +275,16 @@ export function CentroFinancieroPage() {
           </p>
 
           <div className="emergency-form" style={{ marginTop: '1rem' }}>
-            <Input
+            <AmountInput
               label="Objetivo personalizado"
-              type="number"
-              inputMode="decimal"
-              min="0"
-              step="0.01"
+              currency={currency}
               placeholder={
                 suggestedFromAvg > 0
-                  ? `Ej. ${suggestedFromAvg.toFixed(0)}`
-                  : 'Importe objetivo'
+                  ? `Ej. ${numberToAmountInput(Math.round(suggestedFromAvg), 0)}`
+                  : '0,00'
               }
               value={draftTarget}
-              onChange={(e) => setDraftTarget(e.target.value)}
+              onChange={setDraftTarget}
               hint="Déjalo vacío para volver a la sugerencia automática."
             />
             <div className="header-actions" style={{ marginTop: '0.75rem' }}>
@@ -298,7 +295,7 @@ export function CentroFinancieroPage() {
                 <Button
                   size="sm"
                   variant="secondary"
-                  onClick={() => setDraftTarget(String(Math.round(suggestedFromAvg)))}
+                  onClick={() => setDraftTarget(numberToAmountInput(Math.round(suggestedFromAvg), 0))}
                 >
                   Usar sugerencia
                 </Button>

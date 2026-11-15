@@ -34,7 +34,11 @@ function ensureConfigured() {
 }
 
 function mapAccount(row: Account): Account {
-  return { ...row, opening_balance: toNumber(row.opening_balance) }
+  return {
+    ...row,
+    opening_balance: toNumber(row.opening_balance),
+    description: row.description?.trim() ? row.description : null,
+  }
 }
 
 function mapTransaction(row: Transaction): Transaction {
