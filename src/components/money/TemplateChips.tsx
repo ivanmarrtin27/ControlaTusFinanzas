@@ -1,4 +1,3 @@
-import { formatMoney } from '@/lib/currency'
 import { isMultiAccountTemplate } from '@/lib/templateSplits'
 import type { TransactionTemplate } from '@/types/database'
 
@@ -12,7 +11,6 @@ interface TemplateChipsProps {
 
 export function TemplateChips({
   templates,
-  currency = 'EUR',
   onSelect,
   emptyHint = false,
   selectedId = null,
@@ -39,8 +37,8 @@ export function TemplateChips({
             onClick={() => onSelect(tpl)}
             title={
               multi
-                ? `${tpl.name} · distribución entre cuentas · ${formatMoney(tpl.amount, currency)}`
-                : `${tpl.name} · ${formatMoney(tpl.amount, currency)}`
+                ? `${tpl.name} · distribución entre cuentas`
+                : tpl.name
             }
           >
             <span>{tpl.name}</span>
@@ -49,9 +47,6 @@ export function TemplateChips({
                 %
               </span>
             ) : null}
-            <span className="mono template-chip-amount">
-              {formatMoney(tpl.amount, currency)}
-            </span>
           </button>
         )
       })}

@@ -74,7 +74,8 @@ export type TransactionTemplate = {
   user_id: string
   name: string
   type: TransactionType
-  amount: number
+  /** Legacy; el importe se introduce al aplicar la plantilla. */
+  amount: number | null
   account_id: string | null
   category_id: string | null
   note: string | null
@@ -302,7 +303,7 @@ type Tables = {
       user_id: string
       name: string
       type: TransactionType
-      amount: number
+      amount?: number | null
       account_id?: string | null
       category_id?: string | null
       note?: string | null
@@ -313,7 +314,7 @@ type Tables = {
     Update: {
       name?: string
       type?: TransactionType
-      amount?: number
+      amount?: number | null
       account_id?: string | null
       category_id?: string | null
       note?: string | null

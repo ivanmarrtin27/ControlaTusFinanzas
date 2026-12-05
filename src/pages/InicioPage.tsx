@@ -170,23 +170,26 @@ export function InicioPage() {
                 </Link>
               </div>
               <div className="home-account-list">
-                {homeAccounts.map(({ account, balance }) => (
-                  <Link
-                    key={account.id}
-                    to="/cuentas"
-                    className="home-account-row"
-                    title={`${account.name}: ${formatMoney(balance, currency)}`}
-                  >
-                    <span
-                      className="money-dot"
-                      style={{ background: account.color || 'var(--accent)' }}
-                    />
-                    <span className="home-account-name">{account.name}</span>
-                    <span className="amount home-account-balance">
-                      {formatMoney(balance, currency)}
-                    </span>
-                  </Link>
-                ))}
+                {homeAccounts.map(({ account, balance }) => {
+                  const isNegative = balance < 0
+                  return (
+                    <Link
+                      key={account.id}
+                      to="/cuentas"
+                      className={`home-account-row${isNegative ? ' is-negative' : ''}`}
+                      title={`${account.name}: ${formatMoney(balance, currency)}`}
+                    >
+                      <span
+                        className="money-dot"
+                        style={{ background: account.color || 'var(--accent)' }}
+                      />
+                      <span className="home-account-name">{account.name}</span>
+                      <span className="amount home-account-balance">
+                        {formatMoney(balance, currency)}
+                      </span>
+                    </Link>
+                  )
+                })}
               </div>
             </>
           )}

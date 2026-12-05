@@ -1,7 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { IconClose } from '@/components/layout/icons'
 import { ConfigBanner } from '@/components/money/ConfigBanner'
-import { AmountInput } from '@/components/ui/AmountInput'
 import { Button } from '@/components/ui/Button'
 import { EmptyState } from '@/components/ui/EmptyState'
 import { ErrorBanner } from '@/components/ui/ErrorBanner'
@@ -10,10 +9,9 @@ import { Select } from '@/components/ui/Select'
 import { Sheet } from '@/components/ui/Sheet'
 import { MoneyListSkeleton } from '@/components/ui/Skeleton'
 import { Textarea } from '@/components/ui/Textarea'
-import { useAuth } from '@/contexts/AuthContext'
 import { useToast } from '@/contexts/ToastContext'
 import { useMoneyData } from '@/hooks/useMoneyData'
-import { formatMoney, numberToAmountInput, parseUserAmount } from '@/lib/currency'
+import { parseUserAmount } from '@/lib/currency'
 import { accountOptionLabel } from '@/lib/labels'
 import { MoneyApiError } from '@/lib/moneyApi'
 import {
@@ -24,7 +22,6 @@ import {
   updateTemplate,
 } from '@/lib/templateApi'
 import {
-  distributeAmount,
   normalizeTemplateSplits,
   serializeAccountSplits,
   splitsSum,
@@ -39,7 +36,6 @@ type Draft = {
   id?: string
   name: string
   type: TransactionType
-  amount: string
   category_id: string
   note: string
   sort_order: string
@@ -49,7 +45,6 @@ type Draft = {
 const emptyDraft = (): Draft => ({
   name: '',
   type: 'income',
-  amount: '',
   category_id: '',
   note: '',
   sort_order: '0',
@@ -79,8 +74,6 @@ function parseSplitDrafts(drafts: SplitDraft[]): TemplateAccountSplit[] {
 }
 
 export function PlantillasPage() {
-  const { profile } = useAuth()
-  const currency = profile?.currency ?? 'EUR'
   const money = useMoneyData()
   const toast = useToast()
   const [templates, setTemplates] = useState<TransactionTemplate[]>([])
@@ -127,7 +120,6 @@ export function PlantillasPage() {
       id: tpl.id,
       name: tpl.name,
       type: tpl.type,
-      amount: numberToAmountInput(tpl.amount),
       category_id: tpl.category_id ?? '',
       note: tpl.note ?? '',
       sort_order: String(tpl.sort_order),
@@ -145,11 +137,6 @@ export function PlantillasPage() {
     const name = draft.name.trim()
     if (!name) {
       setFormError('El nombre es obligatorio.')
-      return
-    }
-    const amount = parseUserAmount(draft.amount)
-    if (amount == null || amount <= 0) {
-      setFormError('Introduce un importe mayor que 0.')
       return
     }
 
@@ -176,7 +163,7 @@ export function PlantillasPage() {
       const payload = {
         name,
         type: draft.type,
-        amount,
+        amount: null,
         account_id: splits[0]!.account_id,
         category_id: draft.category_id || null,
         note: draft.note.trim() || null,
@@ -240,11 +227,6 @@ export function PlantillasPage() {
 
   const parsedSplits = useMemo(() => parseSplitDrafts(draft.splits), [draft.splits])
   const pctSum = splitsSum(parsedSplits)
-  const previewAmount = parseUserAmount(draft.amount)
-  const distributionPreview = useMemo(() => {
-    if (previewAmount == null || previewAmount <= 0 || parsedSplits.length === 0) return []
-    return distributeAmount(previewAmount, parsedSplits)
-  }, [previewAmount, parsedSplits])
 
   return (
     <main className="page">
@@ -252,7 +234,7 @@ export function PlantillasPage() {
         <div>
           <h1>Plantillas</h1>
           <p className="page-header-lead">
-            Atajos con importe fijo o reparto % entre cuentas.
+            Atajos con distribución % entre cuentas. El importe se indica al añadir el movimiento.
           </p>
         </div>
         <Button size="sm" onClick={openCreate} disabled={!money.userId}>
@@ -335,11 +317,6 @@ export function PlantillasPage() {
                       {category ? ` · ${category.name}` : ''}
                     </span>
                   </span>
-                  <span
-                    className={`amount${tpl.type === 'expense' ? ' amount-expense' : ' amount-income'}`}
-                  >
-                    {formatMoney(tpl.amount, currency)}
-                  </span>
                 </button>
               )
             })}
@@ -400,14 +377,6 @@ export function PlantillasPage() {
               Ingreso
             </button>
           </div>
-          <AmountInput
-            label="Importe de referencia"
-            currency={currency}
-            value={draft.amount}
-            onChange={(amount) => setDraft((d) => ({ ...d, amount }))}
-            placeholder="0,00"
-            required
-          />
 
           <div className="field">
             <div className="section-head" style={{ marginBottom: '0.4rem' }}>
@@ -508,19 +477,16 @@ export function PlantillasPage() {
             </div>
           </div>
 
-          {distributionPreview.length > 0 ? (
+          {parsedSplits.length > 0 ? (
             <div className="split-preview" aria-live="polite">
               <p className="split-preview-title">Vista previa del reparto</p>
               <ul className="split-preview-list">
-                {distributionPreview.map((leg) => {
+                {parsedSplits.map((leg) => {
                   const account = money.accountsById.get(leg.account_id)
                   return (
                     <li key={`${leg.account_id}-${leg.percentage}`}>
-                      <span>
-                        {account?.name ?? 'Cuenta'}{' '}
-                        <span className="muted">({leg.percentage}%)</span>
-                      </span>
-                      <span className="mono">{formatMoney(leg.amount, currency)}</span>
+                      <span>{account?.name ?? 'Cuenta'}</span>
+                      <span className="mono">{leg.percentage}%</span>
                     </li>
                   )
                 })}

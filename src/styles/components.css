@@ -3458,6 +3458,11 @@ button.chip:active {
   font-weight: 700;
 }
 
+.home-account-row.is-negative .home-account-name,
+.home-account-row.is-negative .home-account-balance {
+  color: var(--danger);
+}
+
 .home-account-skel {
   display: block;
   height: 2.5rem;

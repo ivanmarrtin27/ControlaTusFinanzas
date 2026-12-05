@@ -177,7 +177,6 @@ export function MovimientosPage() {
     setAppliedTemplate(tpl)
     setPrefill({
       type: tpl.type,
-      amount: tpl.amount,
       concept: tpl.name,
       note: tpl.note,
       account_id: tpl.account_id ?? undefined,

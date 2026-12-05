@@ -186,8 +186,8 @@ export function TransactionForm({
     if (!activeTemplate || isEdit) return []
     const splits = normalizeTemplateSplits(activeTemplate)
     if (splits.length <= 1) return []
-    const total = parsedAmount != null && parsedAmount > 0 ? parsedAmount : activeTemplate.amount
-    return distributeAmount(total, splits, activeAccounts)
+    if (parsedAmount == null || parsedAmount <= 0) return []
+    return distributeAmount(parsedAmount, splits, activeAccounts)
   }, [activeTemplate, parsedAmount, activeAccounts, isEdit])
 
   function applyTemplate(tpl: TransactionTemplate) {
@@ -200,14 +200,10 @@ export function TransactionForm({
     setValues((v) => {
       const nextType = tpl.type
       const nextCats = categories.filter((c) => c.is_active && c.kind === nextType)
-      const keepAmount = parseUserAmount(v.amount)
       return {
         ...v,
         type: nextType,
-        amount:
-          keepAmount != null && keepAmount > 0
-            ? v.amount
-            : numberToAmountInput(tpl.amount),
+        // El importe lo introduce el usuario; la plantilla solo reparte.
         concept: tpl.name,
         note: tpl.note ?? '',
         account_id: primaryAccount || v.account_id,
@@ -410,9 +406,11 @@ export function TransactionForm({
         />
       </div>
 
-      {multiSplit ? (
+      {!isEdit && activeTemplate && isMultiAccountTemplate(activeTemplate) ? (
         <p className="muted split-hint" style={{ margin: '-0.35rem 0 0', fontSize: '0.8rem' }}>
-          La cuenta se reparte según la plantilla (ver vista previa abajo).
+          {multiSplit
+            ? 'La cuenta se reparte según la plantilla (ver vista previa abajo).'
+            : 'Introduce el importe para ver cómo se reparte entre cuentas.'}
         </p>
       ) : null}
 

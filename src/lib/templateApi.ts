@@ -23,7 +23,7 @@ function mapTemplate(row: TransactionTemplate): TransactionTemplate {
   const splits = parseAccountSplits(row.account_splits)
   return {
     ...row,
-    amount: toNumber(row.amount),
+    amount: row.amount == null ? null : toNumber(row.amount),
     account_splits: splits.length > 0 ? splits : null,
   }
 }
@@ -79,7 +79,7 @@ export async function seedExampleTemplates(userId: string): Promise<TransactionT
       user_id: userId,
       name: 'Café',
       type: 'expense',
-      amount: 2.5,
+      amount: null,
       note: null,
       sort_order: 0,
     },
@@ -87,7 +87,7 @@ export async function seedExampleTemplates(userId: string): Promise<TransactionT
       user_id: userId,
       name: 'Supermercado',
       type: 'expense',
-      amount: 40,
+      amount: null,
       note: null,
       sort_order: 1,
     },
@@ -95,7 +95,7 @@ export async function seedExampleTemplates(userId: string): Promise<TransactionT
       user_id: userId,
       name: 'Nómina',
       type: 'income',
-      amount: 1500,
+      amount: null,
       note: null,
       sort_order: 2,
     },
