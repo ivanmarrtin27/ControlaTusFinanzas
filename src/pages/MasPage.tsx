@@ -24,9 +24,9 @@ const links: {
   subtitle: string
   Icon: ComponentType<IconProps>
 }[] = [
+  { to: '/plantillas', title: 'Plantillas', subtitle: 'Atajos y reparto % entre cuentas', Icon: IconTemplates },
   { to: '/cuentas', title: 'Cuentas', subtitle: 'Bancarias, efectivo, ahorro…', Icon: IconAccounts },
   { to: '/categorias', title: 'Categorías', subtitle: 'Ingresos y gastos', Icon: IconCategories },
-  { to: '/plantillas', title: 'Plantillas', subtitle: 'Atajos y reparto % entre cuentas', Icon: IconTemplates },
   {
     to: '/movimientos?transferencia=1',
     title: 'Transferencias',
