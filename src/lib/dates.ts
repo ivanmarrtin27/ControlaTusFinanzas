@@ -8,6 +8,14 @@ export function toDateInputValue(date: Date | string = new Date()): string {
   return `${y}-${m}-${day}`
 }
 
+/** Desplaza un valor `YYYY-MM-DD` N días en hora local. */
+export function shiftDateInput(dateInput: string, days: number): string {
+  const [y, m, d] = dateInput.split('-').map(Number)
+  if (!y || !m || !d) return toDateInputValue(new Date())
+  const next = new Date(y, m - 1, d + days, 12, 0, 0, 0)
+  return toDateInputValue(next)
+}
+
 /** Convierte fecha de input a ISO al mediodía local (evita saltos de día por TZ). */
 export function dateInputToIso(dateInput: string): string {
   const [y, m, d] = dateInput.split('-').map(Number)

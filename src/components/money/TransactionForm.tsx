@@ -3,6 +3,7 @@ import { ReceiptField } from '@/components/money/ReceiptField'
 import { TemplateChips } from '@/components/money/TemplateChips'
 import { AmountInput } from '@/components/ui/AmountInput'
 import { Button } from '@/components/ui/Button'
+import { DateField } from '@/components/ui/DateField'
 import { Input } from '@/components/ui/Input'
 import { Select } from '@/components/ui/Select'
 import { Textarea } from '@/components/ui/Textarea'
@@ -412,12 +413,11 @@ export function TransactionForm({
         </p>
       ) : null}
 
-      <Input
+      <DateField
         label="Fecha"
         name="occurred_at"
-        type="date"
         value={values.occurred_at}
-        onChange={(e) => setValues((v) => ({ ...v, occurred_at: e.target.value }))}
+        onChange={(occurred_at) => setValues((v) => ({ ...v, occurred_at }))}
       />
 
       {!isEdit && typeTemplates.length > 0 ? (

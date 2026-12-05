@@ -268,7 +268,7 @@ export function CuentasPage() {
       <div className="stack-md">
         <ConfigBanner configured={money.configured} error={money.error} />
 
-        <div className="chip-row" role="group" aria-label="Filtrar cuentas">
+        <div className="chip-row chip-row-justify" role="group" aria-label="Filtrar cuentas">
           <button
             type="button"
             className={`chip${!showInactive ? ' chip-active' : ''}`}

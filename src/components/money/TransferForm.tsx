@@ -1,6 +1,7 @@
 import { useEffect, useState, type FormEvent } from 'react'
 import { AmountInput } from '@/components/ui/AmountInput'
 import { Button } from '@/components/ui/Button'
+import { DateField } from '@/components/ui/DateField'
 import { Input } from '@/components/ui/Input'
 import { Select } from '@/components/ui/Select'
 import { numberToAmountInput, parseUserAmount } from '@/lib/currency'
@@ -197,12 +198,11 @@ export function TransferForm({
         value={amount}
         onChange={setAmount}
       />
-      <Input
+      <DateField
         label="Fecha"
         name="occurred_at"
-        type="date"
         value={occurredAt}
-        onChange={(e) => setOccurredAt(e.target.value)}
+        onChange={setOccurredAt}
       />
       <Input
         label="Concepto (opcional)"

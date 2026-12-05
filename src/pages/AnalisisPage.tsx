@@ -30,7 +30,7 @@ import {
 const PRESETS: { id: PeriodPreset; label: string }[] = [
   { id: 'this_month', label: 'Este mes' },
   { id: 'last_month', label: 'Mes pasado' },
-  { id: 'custom', label: 'Personalizado' },
+  { id: 'custom', label: 'Rango' },
 ]
 
 function defaultCustomFrom(): string {
@@ -103,7 +103,7 @@ export function AnalisisPage() {
           <p className="label muted" style={{ fontSize: '0.75rem', marginBottom: '0.65rem' }}>
             Periodo
           </p>
-          <div className="chip-row chip-row-scroll" role="tablist" aria-label="Selector de periodo">
+          <div className="chip-row period-chips" role="tablist" aria-label="Selector de periodo">
             {PRESETS.map((item) => (
               <button
                 key={item.id}

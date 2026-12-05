@@ -205,6 +205,45 @@
   border-color: var(--danger);
 }
 
+/* Native date fields — contain iOS/WebKit intrinsic min-width so sheets don’t overflow */
+.input-date,
+.input[type='date'] {
+  display: block;
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+}
+
+.input-date::-webkit-date-and-time-value,
+.input[type='date']::-webkit-date-and-time-value {
+  text-align: left;
+  min-width: 0;
+}
+
+.date-field {
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+}
+
+.date-quick-chips {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.5rem;
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+}
+
+.date-quick-chips .chip {
+  width: 100%;
+  min-width: 0;
+  min-height: var(--tap-min);
+  padding-inline: 0.5rem;
+  justify-content: center;
+}
+
 .select {
   appearance: none;
   -webkit-appearance: none;
@@ -475,14 +514,42 @@ button.chip:active {
   width: var(--tap-min);
   min-width: var(--tap-min);
   height: var(--tap-min);
+  min-height: var(--tap-min);
   padding: 0;
   border-radius: var(--radius);
   align-self: stretch;
+  letter-spacing: 0;
+  text-transform: none;
+  color: var(--text-muted);
+  background: var(--surface-elevated);
+  border-color: color-mix(in srgb, #fff 8%, transparent);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, #fff 4%, transparent);
+}
+
+.template-split-row .template-split-remove:hover:not(:disabled) {
+  color: var(--danger);
+  border-color: color-mix(in srgb, var(--danger) 45%, transparent);
+  background: color-mix(in srgb, var(--danger) 12%, var(--surface-elevated));
+  transform: none;
+}
+
+.template-split-row .template-split-remove:active:not(:disabled) {
+  transform: scale(0.96);
+}
+
+.template-split-row .template-split-remove .icon {
+  width: 1rem;
+  height: 1rem;
+  flex-shrink: 0;
 }
 
 .template-split-spacer {
   width: var(--tap-min);
   min-height: var(--tap-min);
+  border-radius: var(--radius);
+  background: color-mix(in srgb, #fff 3%, transparent);
+  border: 1px solid color-mix(in srgb, #fff 5%, transparent);
+  box-sizing: border-box;
 }
 
 @media (max-width: 380px) {
@@ -1078,6 +1145,56 @@ button.chip:active {
   width: 100%;
   min-width: 0;
   max-width: 100%;
+}
+
+/* Añadir sheet: Gasto / Ingreso / Transferir — equal columns, no horizontal overflow */
+.tx-type-chips {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(5.25rem, 1fr));
+  justify-content: stretch;
+  gap: 0.5rem;
+}
+
+.tx-type-chips .chip {
+  width: 100%;
+  min-width: 0;
+  padding-inline: 0.45rem;
+  white-space: nowrap;
+}
+
+/* Análisis / Informes — 3 period chips fit without horizontal swipe */
+.period-chips {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  justify-content: stretch;
+  gap: 0.45rem;
+  flex-wrap: nowrap;
+  overflow: visible;
+}
+
+.period-chips .chip {
+  width: 100%;
+  min-width: 0;
+  padding-inline: 0.35rem;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* Cuentas (and similar) — filter chips evenly across width */
+.chip-row-justify {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(0, 1fr));
+  justify-content: stretch;
+  gap: 0.5rem;
+  flex-wrap: nowrap;
+}
+
+.chip-row-justify .chip {
+  width: 100%;
+  min-width: 0;
+  justify-content: center;
+  padding-inline: 0.5rem;
 }
 
 /* Horizontal scroll rows (templates / dense filter chips) — scroll inside, never widen page */

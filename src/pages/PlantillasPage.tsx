@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
+import { IconClose } from '@/components/layout/icons'
 import { ConfigBanner } from '@/components/money/ConfigBanner'
 import { AmountInput } from '@/components/ui/AmountInput'
 import { Button } from '@/components/ui/Button'
@@ -472,7 +473,7 @@ export function PlantillasPage() {
                     {draft.splits.length > 1 ? (
                       <Button
                         type="button"
-                        variant="ghost"
+                        variant="secondary"
                         size="sm"
                         className="template-split-remove"
                         aria-label="Quitar tramo"
@@ -483,7 +484,7 @@ export function PlantillasPage() {
                           }))
                         }
                       >
-                        ✕
+                        <IconClose className="icon-sm" />
                       </Button>
                     ) : (
                       <span className="template-split-spacer" aria-hidden />
