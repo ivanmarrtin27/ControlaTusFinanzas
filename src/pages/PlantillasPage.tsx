@@ -38,7 +38,6 @@ type Draft = {
   type: TransactionType
   category_id: string
   note: string
-  sort_order: string
   splits: SplitDraft[]
 }
 
@@ -47,7 +46,6 @@ const emptyDraft = (): Draft => ({
   type: 'income',
   category_id: '',
   note: '',
-  sort_order: '0',
   splits: [{ account_id: '', percentage: '100' }],
 })
 
@@ -122,11 +120,15 @@ export function PlantillasPage() {
       type: tpl.type,
       category_id: tpl.category_id ?? '',
       note: tpl.note ?? '',
-      sort_order: String(tpl.sort_order),
       splits: splitsFromTemplate(tpl),
     })
     setFormError(null)
     setSheetOpen(true)
+  }
+
+  function nextSortOrder(): number {
+    if (templates.length === 0) return 0
+    return Math.max(...templates.map((t) => t.sort_order)) + 1
   }
 
   async function handleSave() {
@@ -167,13 +169,16 @@ export function PlantillasPage() {
         account_id: splits[0]!.account_id,
         category_id: draft.category_id || null,
         note: draft.note.trim() || null,
-        sort_order: Number.parseInt(draft.sort_order, 10) || 0,
         account_splits: serialized,
       }
       if (draft.id) {
         await updateTemplate(draft.id, payload)
       } else {
-        await createTemplate({ ...payload, user_id: money.userId })
+        await createTemplate({
+          ...payload,
+          user_id: money.userId,
+          sort_order: nextSortOrder(),
+        })
       }
       setSheetOpen(false)
       toast.success(wasEdit ? 'Plantilla actualizada' : 'Plantilla creada')
@@ -507,12 +512,6 @@ export function PlantillasPage() {
             label="Nota (opcional)"
             value={draft.note}
             onChange={(e) => setDraft((d) => ({ ...d, note: e.target.value }))}
-          />
-          <Input
-            label="Orden"
-            inputMode="numeric"
-            value={draft.sort_order}
-            onChange={(e) => setDraft((d) => ({ ...d, sort_order: e.target.value }))}
           />
           <ErrorBanner message={formError} />
           <div className="form-actions">
