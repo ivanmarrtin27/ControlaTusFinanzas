@@ -102,7 +102,7 @@ export function BackupPanel() {
 
   return (
     <Card>
-      <h2 style={{ fontSize: '1rem', marginBottom: '0.5rem' }}>Copia de seguridad</h2>
+      <h3 className="ajustes-card-title">Copia de seguridad</h3>
       <p className="field-hint" style={{ marginBottom: '0.75rem' }}>
         Exporta o restaura un JSON versionado (v{BACKUP_SCHEMA_VERSION}) con cuentas, categorías,
         movimientos, transferencias, presupuestos, recurrentes, objetivos, aportaciones, deudas,

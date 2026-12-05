@@ -48,9 +48,7 @@ export function IosShortcutsPanel() {
 
   return (
     <Card>
-      <h2 style={{ fontSize: '1rem', marginBottom: '0.5rem' }}>
-        Centro de control / Atajos iPhone
-      </h2>
+      <h3 className="ajustes-card-title">Centro de control / Atajos iPhone</h3>
       <p className="field-hint" style={{ marginTop: 0 }}>
         Una PWA no puede añadir botones nativos al Centro de control. Crea un Atajo que abra
         estos enlaces y añádelo al Centro de control (iOS 18+).

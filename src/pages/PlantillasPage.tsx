@@ -421,59 +421,76 @@ export function PlantillasPage() {
               </span>
             </div>
             <div className="template-splits">
-              {draft.splits.map((row, index) => (
-                <div key={index} className="template-split-row">
-                  <Select
-                    label={`Cuenta ${index + 1}`}
-                    hideLabel
-                    value={row.account_id}
-                    onChange={(e) =>
-                      setDraft((d) => {
-                        const next = [...d.splits]
-                        next[index] = { ...next[index]!, account_id: e.target.value }
-                        return { ...d, splits: next }
-                      })
-                    }
-                    options={[
-                      { value: '', label: 'Elegir cuenta' },
-                      ...accountSelectOptions,
-                    ]}
-                  />
-                  <Input
-                    label="%"
-                    hideLabel
-                    inputMode="decimal"
-                    value={row.percentage}
-                    onChange={(e) =>
-                      setDraft((d) => {
-                        const next = [...d.splits]
-                        next[index] = { ...next[index]!, percentage: e.target.value }
-                        return { ...d, splits: next }
-                      })
-                    }
-                    placeholder="%"
-                    aria-label={`Porcentaje tramo ${index + 1}`}
-                  />
-                  {draft.splits.length > 1 ? (
-                    <Button
-                      type="button"
-                      variant="ghost"
-                      size="sm"
-                      aria-label="Quitar tramo"
-                      onClick={() =>
-                        setDraft((d) => ({
-                          ...d,
-                          splits: d.splits.filter((_, i) => i !== index),
-                        }))
+              {draft.splits.map((row, index) => {
+                const accountId = `template-split-account-${index}`
+                const pctId = `template-split-pct-${index}`
+                return (
+                  <div key={index} className="template-split-row">
+                    <Select
+                      id={accountId}
+                      label={`Cuenta ${index + 1}`}
+                      hideLabel
+                      value={row.account_id}
+                      onChange={(e) =>
+                        setDraft((d) => {
+                          const next = [...d.splits]
+                          next[index] = { ...next[index]!, account_id: e.target.value }
+                          return { ...d, splits: next }
+                        })
                       }
-                    >
-                      ✕
-                    </Button>
-                  ) : (
-                    <span className="template-split-spacer" aria-hidden />
-                  )}
-                </div>
-              ))}
+                      options={[
+                        { value: '', label: 'Elegir cuenta' },
+                        ...accountSelectOptions,
+                      ]}
+                    />
+                    <div className="field template-split-pct">
+                      <label className="field-label sr-only" htmlFor={pctId}>
+                        Porcentaje tramo {index + 1}
+                      </label>
+                      <div className="pct-input-wrap">
+                        <input
+                          id={pctId}
+                          className="input pct-input"
+                          inputMode="decimal"
+                          autoComplete="off"
+                          value={row.percentage}
+                          onChange={(e) =>
+                            setDraft((d) => {
+                              const next = [...d.splits]
+                              next[index] = { ...next[index]!, percentage: e.target.value }
+                              return { ...d, splits: next }
+                            })
+                          }
+                          placeholder="0"
+                          aria-label={`Porcentaje tramo ${index + 1}`}
+                        />
+                        <span className="pct-input-suffix" aria-hidden="true">
+                          %
+                        </span>
+                      </div>
+                    </div>
+                    {draft.splits.length > 1 ? (
+                      <Button
+                        type="button"
+                        variant="ghost"
+                        size="sm"
+                        className="template-split-remove"
+                        aria-label="Quitar tramo"
+                        onClick={() =>
+                          setDraft((d) => ({
+                            ...d,
+                            splits: d.splits.filter((_, i) => i !== index),
+                          }))
+                        }
+                      >
+                        ✕
+                      </Button>
+                    ) : (
+                      <span className="template-split-spacer" aria-hidden />
+                    )}
+                  </div>
+                )
+              })}
               <Button
                 type="button"
                 variant="secondary"

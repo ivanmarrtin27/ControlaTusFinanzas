@@ -392,18 +392,112 @@ button.chip:active {
 
 .template-split-row {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) 4.5rem auto;
-  gap: 0.4rem;
-  align-items: center;
+  grid-template-columns: minmax(0, 1fr) minmax(5.25rem, 5.75rem) var(--tap-min);
+  gap: 0.5rem;
+  align-items: stretch;
+  width: 100%;
+  min-width: 0;
 }
 
 .template-split-row .field {
   margin: 0;
+  min-width: 0;
+}
+
+.template-split-row .select {
+  height: var(--tap-min);
+  min-height: var(--tap-min);
+}
+
+.template-split-pct {
+  width: 100%;
+}
+
+.pct-input-wrap {
+  display: flex;
+  align-items: stretch;
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  min-height: var(--tap-min);
+  height: var(--tap-min);
+  background: var(--surface-elevated);
+  border: 1px solid transparent;
+  border-radius: var(--radius);
+  transition:
+    border-color var(--transition),
+    background var(--transition);
+}
+
+.pct-input-wrap:hover {
+  background: color-mix(in srgb, var(--surface-elevated) 85%, #fff 8%);
+}
+
+.pct-input-wrap:focus-within {
+  border-color: var(--text);
+  background: var(--surface-elevated);
+}
+
+.pct-input-wrap .pct-input {
+  flex: 1 1 auto;
+  width: 100%;
+  min-width: 0;
+  height: 100%;
+  min-height: 0;
+  border: none;
+  background: transparent;
+  border-radius: var(--radius) 0 0 var(--radius);
+  padding: 0.5rem 0.25rem 0.5rem 0.7rem;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+  font-family: var(--font-mono, var(--font-display));
+}
+
+.pct-input-wrap .pct-input:hover,
+.pct-input-wrap .pct-input:focus {
+  background: transparent;
+  border-color: transparent;
+}
+
+.pct-input-suffix {
+  display: grid;
+  place-items: center;
+  flex: 0 0 auto;
+  padding: 0 0.65rem 0 0.2rem;
+  font-family: var(--font-mono, var(--font-display));
+  font-size: 0.9rem;
+  font-weight: 700;
+  color: var(--accent);
+  user-select: none;
+}
+
+.template-split-row .template-split-remove {
+  width: var(--tap-min);
+  min-width: var(--tap-min);
+  height: var(--tap-min);
+  padding: 0;
+  border-radius: var(--radius);
+  align-self: stretch;
 }
 
 .template-split-spacer {
   width: var(--tap-min);
-  height: 1px;
+  min-height: var(--tap-min);
+}
+
+@media (max-width: 380px) {
+  .template-split-row {
+    grid-template-columns: minmax(0, 1fr) minmax(4.75rem, 5.25rem) var(--tap-min);
+    gap: 0.4rem;
+  }
+
+  .pct-input-wrap .pct-input {
+    padding-left: 0.5rem;
+  }
+
+  .pct-input-suffix {
+    padding-right: 0.5rem;
+  }
 }
 
 .amount-input-wrap {
@@ -792,6 +886,23 @@ button.chip:active {
   padding: var(--card-pad-y) var(--card-pad-x);
   background: var(--surface-elevated);
   border-radius: var(--radius-md);
+  border: 1px solid var(--border);
+}
+
+.accent-preview-hero {
+  position: relative;
+  overflow: hidden;
+  gap: 0.65rem 0.75rem;
+  padding: 1rem 1.05rem;
+  border-color: color-mix(in srgb, var(--accent-preview, var(--accent)) 32%, var(--border));
+  background:
+    radial-gradient(
+      ellipse 90% 120% at 0% 50%,
+      color-mix(in srgb, var(--accent-preview, var(--accent)) 22%, transparent),
+      transparent 58%
+    ),
+    var(--surface-elevated);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, #fff 4%, transparent);
 }
 
 .accent-preview-swatch {
@@ -799,7 +910,19 @@ button.chip:active {
   height: 2.75rem;
   border-radius: var(--radius-full);
   flex-shrink: 0;
-  box-shadow: inset 0 0 0 2px color-mix(in srgb, #fff 18%, transparent);
+  box-shadow:
+    inset 0 0 0 2px color-mix(in srgb, #fff 18%, transparent),
+    0 0 0 3px color-mix(in srgb, var(--accent-preview, var(--accent)) 28%, transparent),
+    0 6px 18px color-mix(in srgb, var(--accent-preview, var(--accent)) 35%, transparent);
+  transition:
+    background var(--motion-fast) var(--ease-out),
+    box-shadow var(--motion-med) var(--ease-out),
+    transform var(--motion-fast) var(--ease-out);
+}
+
+.accent-preview-hero .accent-preview-swatch {
+  width: 3.15rem;
+  height: 3.15rem;
 }
 
 .accent-preview-meta {
@@ -819,8 +942,8 @@ button.chip:active {
 
 .accent-presets {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(9.5rem, 1fr));
-  gap: 0.5rem;
+  grid-template-columns: repeat(auto-fill, minmax(8.75rem, 1fr));
+  gap: 0.45rem;
   margin-bottom: 1rem;
 }
 
@@ -840,23 +963,52 @@ button.chip:active {
   cursor: pointer;
   transition:
     background var(--transition),
-    border-color var(--transition);
+    border-color var(--transition),
+    box-shadow var(--transition),
+    transform var(--motion-fast) var(--ease-press);
 }
 
 .accent-preset:hover {
   background: var(--surface-high);
+  transform: translateY(-1px);
+}
+
+.accent-preset:active {
+  transform: translateY(0) scale(0.98);
 }
 
 .accent-preset-active {
-  border-color: var(--accent);
-  box-shadow: inset 0 0 0 1px var(--accent);
+  border-color: color-mix(in srgb, var(--accent) 70%, transparent);
+  background: color-mix(in srgb, var(--accent) 12%, var(--surface-elevated));
+  box-shadow:
+    inset 0 0 0 1px color-mix(in srgb, var(--accent) 45%, transparent),
+    0 0 0 1px color-mix(in srgb, var(--accent) 18%, transparent);
 }
 
 .accent-preset-dot {
-  width: 1.1rem;
-  height: 1.1rem;
+  width: 1.2rem;
+  height: 1.2rem;
   border-radius: var(--radius-full);
   flex-shrink: 0;
+  box-shadow:
+    inset 0 0 0 1px color-mix(in srgb, #fff 22%, transparent),
+    0 0 10px color-mix(in srgb, currentColor 0%, transparent);
+  transition: transform var(--motion-fast) var(--ease-out), box-shadow var(--motion-med) var(--ease-out);
+}
+
+.accent-preset-active .accent-preset-dot {
+  transform: scale(1.12);
+  box-shadow:
+    inset 0 0 0 1px color-mix(in srgb, #fff 28%, transparent),
+    0 0 0 2px color-mix(in srgb, var(--accent) 55%, transparent),
+    0 0 14px color-mix(in srgb, var(--accent) 40%, transparent);
+}
+
+.accent-preset-label {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .accent-custom-row {
@@ -2022,10 +2174,161 @@ button.chip:active {
   }
 }
 
-/* Ajustes — rejilla de 2 columnas en desktop; sin max-width 36rem */
+/* Ajustes — superficie de preferencias (secciones, no dump 2-col) */
 .page-ajustes .ajustes-layout {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-lg);
   width: 100%;
   max-width: 100%;
+  min-width: 0;
+}
+
+.ajustes-card-title {
+  margin: 0 0 0.65rem;
+  font-family: var(--font-display);
+  font-size: var(--section-title-size);
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  line-height: var(--lh-heading);
+  color: var(--text);
+}
+
+.ajustes-account {
+  padding: 0;
+  overflow: hidden;
+}
+
+.ajustes-account-inner {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 0.85rem 1rem;
+  align-items: center;
+  padding: 1rem 1.05rem;
+  background:
+    radial-gradient(
+      ellipse 70% 140% at 0% 50%,
+      color-mix(in srgb, var(--accent) 16%, transparent),
+      transparent 55%
+    ),
+    var(--surface);
+}
+
+.ajustes-account-avatar {
+  display: grid;
+  place-items: center;
+  width: 3.25rem;
+  height: 3.25rem;
+  border-radius: var(--radius-full);
+  font-family: var(--font-display);
+  font-size: 1rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  color: var(--text-on-accent);
+  box-shadow:
+    inset 0 0 0 2px color-mix(in srgb, #fff 16%, transparent),
+    0 6px 16px color-mix(in srgb, var(--accent) 28%, transparent);
+}
+
+.ajustes-account-meta {
+  min-width: 0;
+}
+
+.ajustes-account-kicker {
+  margin: 0 0 0.15rem;
+  font-size: var(--text-xs);
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--accent);
+}
+
+.ajustes-account-name {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: clamp(1.05rem, 2.2vw, 1.3rem);
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  line-height: var(--lh-heading);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.ajustes-account-email {
+  margin: 0.2rem 0 0;
+  font-size: var(--text-sm);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.ajustes-account-status {
+  grid-column: 1 / -1;
+  justify-self: start;
+}
+
+.ajustes-section {
+  display: grid;
+  gap: var(--space-sm);
+  min-width: 0;
+}
+
+.ajustes-section-head {
+  display: grid;
+  gap: 0.15rem;
+  padding-inline: 0.1rem;
+}
+
+.ajustes-section-label {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: var(--text-h3);
+  font-weight: 700;
+  letter-spacing: -0.015em;
+  line-height: var(--lh-heading);
+  color: var(--text);
+}
+
+.ajustes-section-lead {
+  margin: 0;
+  font-size: var(--text-sm);
+  line-height: var(--lh-body);
+}
+
+.ajustes-section-grid {
+  display: grid;
+  gap: var(--page-stack-gap);
+  min-width: 0;
+}
+
+.ajustes-stack {
+  display: grid;
+  gap: var(--page-stack-gap);
+  min-width: 0;
+  align-content: start;
+}
+
+.ajustes-currency-hint {
+  margin: 0.65rem 0 0;
+}
+
+.ajustes-danger-zone .ajustes-section-label {
+  color: color-mix(in srgb, var(--danger) 82%, var(--text));
+}
+
+.ajustes-danger-panel {
+  border-radius: var(--radius-md);
+  border: 1px solid color-mix(in srgb, var(--danger) 35%, var(--border));
+  background: color-mix(in srgb, var(--danger) 6%, transparent);
+  padding: 0.15rem;
+}
+
+.ajustes-danger-panel > .card {
+  margin: 0;
+  border: none;
+  background: transparent;
+  box-shadow: none;
 }
 
 .ajustes-actions {
@@ -2037,23 +2340,101 @@ button.chip:active {
 
 @media (min-width: 960px) {
   .page-ajustes .ajustes-layout {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--space-xl);
+    max-width: min(100%, 68rem);
+  }
+
+  .page-ajustes .page-header {
+    margin-bottom: var(--space-lg);
+    max-width: min(100%, 68rem);
+  }
+
+  .ajustes-account-inner {
+    grid-template-columns: auto 1fr auto;
+    gap: 1.15rem 1.35rem;
+    padding: 1.25rem 1.4rem;
+  }
+
+  .ajustes-account-avatar {
+    width: 3.75rem;
+    height: 3.75rem;
+    font-size: 1.1rem;
+  }
+
+  .ajustes-account-status {
+    grid-column: auto;
+    justify-self: end;
+  }
+
+  .ajustes-section {
+    gap: var(--space-md);
+  }
+
+  .ajustes-section-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 0.35rem 1rem;
+    padding-bottom: 0.15rem;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .ajustes-section-lead {
+    font-size: var(--text-md);
+  }
+
+  .ajustes-section-grid {
+    grid-template-columns: minmax(0, 1.35fr) minmax(16rem, 1fr);
     gap: var(--space-md);
     align-items: start;
   }
 
-  .page-ajustes .ajustes-span,
-  .page-ajustes .ajustes-actions,
-  .page-ajustes .ajustes-layout > .auth-alert {
-    grid-column: 1 / -1;
+  .ajustes-appearance-grid {
+    grid-template-columns: minmax(0, 1.55fr) minmax(15rem, 0.9fr);
   }
 
-  .page-ajustes .ajustes-actions {
+  .ajustes-accent-card {
+    min-height: 100%;
+  }
+
+  .ajustes-currency-card {
+    align-self: stretch;
+  }
+
+  .page-ajustes .accent-presets {
+    grid-template-columns: repeat(auto-fill, minmax(9.25rem, 1fr));
+    gap: 0.55rem;
+  }
+
+  .page-ajustes .accent-preset {
+    min-height: 2.85rem;
+  }
+
+  .ajustes-actions {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: var(--space-md);
-    max-width: 40rem;
+    max-width: 36rem;
+    margin-top: var(--space-sm);
+    padding-top: var(--space-md);
+    border-top: 1px solid var(--border);
+  }
+
+  .ajustes-danger-panel {
+    padding: 0.35rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .accent-preset,
+  .accent-preset-dot,
+  .accent-preview-swatch {
+    transition: none;
+  }
+
+  .accent-preset:hover {
+    transform: none;
   }
 }
 

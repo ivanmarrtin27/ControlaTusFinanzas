@@ -64,7 +64,7 @@ export function DeleteAccountPanel() {
   if (done) {
     return (
       <Card>
-        <h2 style={{ fontSize: '1rem', marginBottom: '0.5rem' }}>Cuenta eliminada</h2>
+        <h3 className="ajustes-card-title">Cuenta eliminada</h3>
         <p className="muted" style={{ margin: 0 }}>
           Tus datos se han borrado. Gracias por usar ControlaTusFinanzas.
         </p>
@@ -74,7 +74,7 @@ export function DeleteAccountPanel() {
 
   return (
     <Card>
-      <h2 style={{ fontSize: '1rem', marginBottom: '0.5rem' }}>Eliminar cuenta</h2>
+      <h3 className="ajustes-card-title">Eliminar cuenta</h3>
       <p className="field-hint" style={{ marginBottom: '0.75rem' }}>
         Borra de forma permanente tus datos en la app y tu usuario de acceso. Escribe{' '}
         <strong>{CONFIRM_WORD}</strong> para confirmar.
