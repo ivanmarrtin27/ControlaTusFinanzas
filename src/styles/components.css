@@ -2194,9 +2194,13 @@ button.chip:active {
   color: var(--text);
 }
 
-.ajustes-account {
+.ajustes-account.card {
   padding: 0;
   overflow: hidden;
+}
+
+.ajustes-account.card:hover {
+  background: var(--surface);
 }
 
 .ajustes-account-inner {
