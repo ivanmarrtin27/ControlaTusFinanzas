@@ -1961,6 +1961,102 @@ button.chip:active {
   font-family: var(--font-mono);
 }
 
+/* Informes — layout de ancho completo en el main (sin columna 36rem) */
+.page-informes .informes-layout {
+  width: 100%;
+  max-width: 100%;
+}
+
+.informes-board {
+  display: grid;
+  gap: var(--page-stack-gap);
+  width: 100%;
+  min-width: 0;
+}
+
+.informes-controls,
+.informes-chart,
+.informes-exports {
+  min-width: 0;
+  width: 100%;
+}
+
+@media (min-width: 960px) {
+  .informes-board {
+    grid-template-columns: minmax(16rem, 0.9fr) minmax(0, 1.35fr);
+    align-items: stretch;
+    gap: var(--space-md);
+  }
+
+  .informes-controls {
+    display: grid;
+    gap: var(--page-stack-gap);
+    align-content: start;
+  }
+
+  .informes-chart {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .informes-chart .period-chart-card {
+    flex: 1 1 auto;
+    height: 100%;
+  }
+
+  .page-informes .summary-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .page-informes .summary-span {
+    grid-column: auto;
+  }
+
+  .page-informes .period-vs-track {
+    max-width: 7rem;
+    height: 10rem;
+  }
+
+  .page-informes .period-trend-svg {
+    max-height: 16rem;
+  }
+}
+
+/* Ajustes — rejilla de 2 columnas en desktop; sin max-width 36rem */
+.page-ajustes .ajustes-layout {
+  width: 100%;
+  max-width: 100%;
+}
+
+.ajustes-actions {
+  display: grid;
+  gap: var(--space-sm);
+  width: 100%;
+  min-width: 0;
+}
+
+@media (min-width: 960px) {
+  .page-ajustes .ajustes-layout {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--space-md);
+    align-items: start;
+  }
+
+  .page-ajustes .ajustes-span,
+  .page-ajustes .ajustes-actions,
+  .page-ajustes .ajustes-layout > .auth-alert {
+    grid-column: 1 / -1;
+  }
+
+  .page-ajustes .ajustes-actions {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--space-md);
+    max-width: 40rem;
+  }
+}
+
 /* Informes — gráfico del periodo (SVG + barras CSS, sin libs) */
 .period-chart-card {
   overflow: hidden;

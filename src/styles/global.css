@@ -334,10 +334,19 @@ button {
   }
 
   .page {
-    /* Fill the rail's content column homogeneously; clamp side padding to viewport */
+    /* Fill the rail's content column; soft cap only on ultra-wide monitors */
     width: 100%;
     max-width: min(100%, var(--content-max));
+    margin-inline: auto;
     padding: var(--space-xl) clamp(var(--space-lg), 2.5vw, var(--space-3xl)) var(--space-3xl);
+    box-sizing: border-box;
+  }
+
+  .page > .stack-md,
+  .page > .informes-layout,
+  .page > .ajustes-layout {
+    width: 100%;
+    max-width: 100%;
   }
 
   .page-header {

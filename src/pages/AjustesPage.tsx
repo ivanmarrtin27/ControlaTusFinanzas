@@ -78,14 +78,14 @@ export function AjustesPage() {
   }
 
   return (
-    <main className="page">
+    <main className="page page-ajustes">
       <header className="page-header">
         <h1>Ajustes</h1>
         <p className="page-header-lead">Perfil, acento, moneda, atajos iPhone y copia.</p>
       </header>
 
-      <div className="stack-md" style={{ maxWidth: '36rem' }}>
-        <Card accent>
+      <div className="stack-md ajustes-layout">
+        <Card accent className="ajustes-span">
           <h2 style={{ fontSize: '1rem', marginBottom: '0.75rem' }}>Cuenta</h2>
           <p className="muted" style={{ fontSize: '0.9rem' }}>
             {user?.email ?? 'Sesión local / sin configurar'}
@@ -243,24 +243,28 @@ export function AjustesPage() {
           <DeveloperCredit />
         </Card>
 
-        <DeleteAccountPanel />
+        <div className="ajustes-span">
+          <DeleteAccountPanel />
+        </div>
 
         <ErrorBanner message={error} />
         <ErrorBanner message={message} tone="success" />
 
-        <Button block onClick={() => void handleSavePreferences()} disabled={saving}>
-          {saving ? 'Guardando…' : 'Guardar preferencias'}
-        </Button>
+        <div className="ajustes-actions">
+          <Button block onClick={() => void handleSavePreferences()} disabled={saving}>
+            {saving ? 'Guardando…' : 'Guardar preferencias'}
+          </Button>
 
-        <Button
-          variant="secondary"
-          block
-          onClick={() => void signOut()}
-          disabled={!configured}
-          aria-label="Cerrar sesión"
-        >
-          Cerrar sesión
-        </Button>
+          <Button
+            variant="secondary"
+            block
+            onClick={() => void signOut()}
+            disabled={!configured}
+            aria-label="Cerrar sesión"
+          >
+            Cerrar sesión
+          </Button>
+        </div>
       </div>
     </main>
   )

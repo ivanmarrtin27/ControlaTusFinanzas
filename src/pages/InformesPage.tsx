@@ -152,88 +152,94 @@ export function InformesPage() {
   const disabled = money.loading || busy !== null
 
   return (
-    <main className="page">
+    <main className="page page-informes">
       <header className="page-header">
         <h1>Informes</h1>
         <p className="page-header-lead">Excel (.xlsx) o PDF del periodo.</p>
       </header>
 
-      <div className="stack-md" style={{ maxWidth: '36rem' }}>
+      <div className="stack-md informes-layout">
         <ConfigBanner configured={money.configured} error={money.error} />
         <ErrorBanner message={error} />
 
-        <Card>
-          <p className="label muted" style={{ fontSize: '0.75rem', marginBottom: '0.65rem' }}>
-            Periodo
-          </p>
-          <div className="chip-row chip-row-scroll" role="group" aria-label="Periodo del informe">
-            {PRESETS.map((p) => (
-              <button
-                key={p.id}
-                type="button"
-                className={`chip${preset === p.id ? ' chip-active' : ''}`}
-                onClick={() => setPreset(p.id)}
-              >
-                {p.label}
-              </button>
-            ))}
-          </div>
-          {preset === 'custom' ? (
-            <div className="filters-grid" style={{ marginTop: '0.75rem' }}>
-              <Input
-                label="Desde"
-                type="date"
-                value={customFrom}
-                onChange={(e) => setCustomFrom(e.target.value)}
-              />
-              <Input
-                label="Hasta"
-                type="date"
-                value={customTo}
-                onChange={(e) => setCustomTo(e.target.value)}
-              />
-            </div>
-          ) : null}
-        </Card>
+        <div className="informes-board">
+          <div className="informes-controls stack-md">
+            <Card>
+              <p className="label muted" style={{ fontSize: '0.75rem', marginBottom: '0.65rem' }}>
+                Periodo
+              </p>
+              <div className="chip-row chip-row-scroll" role="group" aria-label="Periodo del informe">
+                {PRESETS.map((p) => (
+                  <button
+                    key={p.id}
+                    type="button"
+                    className={`chip${preset === p.id ? ' chip-active' : ''}`}
+                    onClick={() => setPreset(p.id)}
+                  >
+                    {p.label}
+                  </button>
+                ))}
+              </div>
+              {preset === 'custom' ? (
+                <div className="filters-grid" style={{ marginTop: '0.75rem' }}>
+                  <Input
+                    label="Desde"
+                    type="date"
+                    value={customFrom}
+                    onChange={(e) => setCustomFrom(e.target.value)}
+                  />
+                  <Input
+                    label="Hasta"
+                    type="date"
+                    value={customTo}
+                    onChange={(e) => setCustomTo(e.target.value)}
+                  />
+                </div>
+              ) : null}
+            </Card>
 
-        <div className="summary-grid">
-          <Card>
-            <p className="label muted" style={{ fontSize: '0.7rem' }}>
-              Ingresos
-            </p>
-            <p className="amount amount-income" style={{ margin: 0 }}>
-              {formatMoney(summary.income, currency)}
-            </p>
-          </Card>
-          <Card>
-            <p className="label muted" style={{ fontSize: '0.7rem' }}>
-              Gastos
-            </p>
-            <p className="amount amount-expense" style={{ margin: 0 }}>
-              {formatMoney(summary.expense, currency)}
-            </p>
-          </Card>
-          <Card elevated className="summary-span">
-            <p className="label muted" style={{ fontSize: '0.7rem' }}>
-              Balance · {summary.count} movimientos
-            </p>
-            <p
-              className={`amount${summary.balance >= 0 ? ' amount-income' : ' amount-expense'}`}
-              style={{ margin: 0 }}
-            >
-              {formatMoney(summary.balance, currency)}
-            </p>
-          </Card>
+            <div className="summary-grid">
+              <Card>
+                <p className="label muted" style={{ fontSize: '0.7rem' }}>
+                  Ingresos
+                </p>
+                <p className="amount amount-income" style={{ margin: 0 }}>
+                  {formatMoney(summary.income, currency)}
+                </p>
+              </Card>
+              <Card>
+                <p className="label muted" style={{ fontSize: '0.7rem' }}>
+                  Gastos
+                </p>
+                <p className="amount amount-expense" style={{ margin: 0 }}>
+                  {formatMoney(summary.expense, currency)}
+                </p>
+              </Card>
+              <Card elevated className="summary-span">
+                <p className="label muted" style={{ fontSize: '0.7rem' }}>
+                  Balance · {summary.count} movimientos
+                </p>
+                <p
+                  className={`amount${summary.balance >= 0 ? ' amount-income' : ' amount-expense'}`}
+                  style={{ margin: 0 }}
+                >
+                  {formatMoney(summary.balance, currency)}
+                </p>
+              </Card>
+            </div>
+          </div>
+
+          <div className="informes-chart">
+            <PeriodReportChart
+              summary={summary}
+              trend={trend}
+              currency={currency}
+              rangeLabel={rangeLabel}
+            />
+          </div>
         </div>
 
-        <PeriodReportChart
-          summary={summary}
-          trend={trend}
-          currency={currency}
-          rangeLabel={rangeLabel}
-        />
-
-        <Card>
+        <Card className="informes-exports">
           <h2 style={{ fontSize: '1rem', marginBottom: '0.75rem' }}>Descargas</h2>
           <div className="header-actions" style={{ flexWrap: 'wrap' }}>
             <Button onClick={() => void handleExcel()} disabled={disabled}>
