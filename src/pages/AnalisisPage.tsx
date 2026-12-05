@@ -127,6 +127,9 @@ export function AnalisisPage() {
                 value={customFrom}
                 onChange={(e) => setCustomFrom(e.target.value)}
               />
+              <div className="period-range-connector" aria-hidden="true">
+                <span className="period-range-mark">a</span>
+              </div>
               <Input
                 label="Hasta"
                 type="date"

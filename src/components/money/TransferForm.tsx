@@ -1,4 +1,5 @@
 import { useEffect, useState, type FormEvent } from 'react'
+import { IconChevron } from '@/components/layout/icons'
 import { AmountInput } from '@/components/ui/AmountInput'
 import { Button } from '@/components/ui/Button'
 import { DateField } from '@/components/ui/DateField'
@@ -182,7 +183,9 @@ export function TransferForm({
           options={options}
         />
         <div className="transfer-route-connector" aria-hidden="true">
-          <span className="transfer-route-arrow">↓</span>
+          <span className="transfer-route-mark">
+            <IconChevron className="transfer-route-chevron" />
+          </span>
         </div>
         <Select
           label="Hacia"
