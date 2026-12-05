@@ -76,18 +76,36 @@ export const DEBT_STATUS_LABELS: Record<DebtStatus, string> = {
   settled: 'Saldada',
 }
 
-/** Paleta viva profesional alineada con Green Deck (contraste sobre fondo oscuro). */
+/**
+ * Paleta viva profesional alineada con Green Deck (contraste sobre fondo oscuro).
+ * Usada por ColorField: cuentas, categorías, etiquetas y objetivos.
+ */
 export const ACCOUNT_COLOR_PRESETS = [
+  // Greens / brand
   '#1DB954', // verde marca
+  '#34D399', // esmeralda
+  '#10B981', // verde teal
+  '#A3E635', // lima
+  // Teals / cyans / blues
+  '#2DD4BF', // menta
   '#22D3EE', // cian vivo
   '#38BDF8', // azul cielo
-  '#818CF8', // índigo suave
-  '#F472B6', // rosa
-  '#FB7185', // coral
+  '#3B82F6', // azul royal
+  '#6366F1', // índigo
+  // Warm yellows / oranges / reds
+  '#FACC15', // amarillo
   '#FBBF24', // ámbar
   '#F97316', // naranja
-  '#34D399', // esmeralda
-  '#A3E635', // lima
+  '#FB7185', // coral
   '#E11D48', // rojo gasto
+  '#F43F5E', // rosa-rojo
+  // Pinks / purple (sparing)
+  '#F472B6', // rosa
+  '#E879F9', // fucsia
+  '#A855F7', // violeta
+  // Neutrals
   '#94A3B8', // pizarra
+  '#64748B', // slate
+  '#A8A29E', // piedra
+  '#E2E8F0', // perla
 ] as const
