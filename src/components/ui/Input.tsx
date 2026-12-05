@@ -9,10 +9,11 @@ interface InputProps extends InputHTMLAttributes<HTMLInputElement> {
 }
 
 export const Input = forwardRef<HTMLInputElement, InputProps>(function Input(
-  { label, hint, error, id, className = '', hideLabel = false, ...rest },
+  { label, hint, error, id, className = '', hideLabel = false, type, ...rest },
   ref,
 ) {
   const inputId = id ?? rest.name ?? label.toLowerCase().replace(/\s+/g, '-')
+  const dateClass = type === 'date' ? 'input-date' : ''
 
   return (
     <div className="field">
@@ -22,7 +23,8 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(function Input(
       <input
         ref={ref}
         id={inputId}
-        className={`input ${className}`.trim()}
+        type={type}
+        className={`input ${dateClass} ${className}`.trim().replace(/\s+/g, ' ')}
         aria-invalid={error ? 'true' : undefined}
         aria-describedby={error ? `${inputId}-error` : hint ? `${inputId}-hint` : undefined}
         {...rest}
