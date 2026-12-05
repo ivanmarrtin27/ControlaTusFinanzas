@@ -13,6 +13,7 @@ import {
   IconPrivacy,
   IconReports,
   IconSettings,
+  IconTags,
   IconTemplates,
   IconTransfer,
   type IconProps,
@@ -26,6 +27,7 @@ const links: {
 }[] = [
   { to: '/cuentas', title: 'Cuentas', subtitle: 'Bancarias, efectivo, ahorro…', Icon: IconAccounts },
   { to: '/categorias', title: 'Categorías', subtitle: 'Ingresos y gastos', Icon: IconCategories },
+  { to: '/etiquetas', title: 'Etiquetas', subtitle: 'Tags en movimientos', Icon: IconTags },
   { to: '/plantillas', title: 'Plantillas', subtitle: 'Atajos y reparto % entre cuentas', Icon: IconTemplates },
   { to: '/centro-financiero', title: 'Centro financiero', subtitle: 'Salud y previsión', Icon: IconHealth },
   { to: '/informes', title: 'Informes', subtitle: 'Descargar PDF y Excel (.xlsx)', Icon: IconReports },

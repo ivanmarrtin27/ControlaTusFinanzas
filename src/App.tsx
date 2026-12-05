@@ -14,6 +14,7 @@ import { MasPage } from '@/pages/MasPage'
 import { AjustesPage } from '@/pages/AjustesPage'
 import { CuentasPage } from '@/pages/CuentasPage'
 import { CategoriasPage } from '@/pages/CategoriasPage'
+import { EtiquetasPage } from '@/pages/EtiquetasPage'
 import { PlantillasPage } from '@/pages/PlantillasPage'
 import { MovimientosPage } from '@/pages/MovimientosPage'
 import { ObjetivosPage } from '@/pages/ObjetivosPage'
@@ -53,7 +54,7 @@ export default function App() {
               <Route path="informes" element={<InformesPage />} />
               <Route path="cuentas" element={<CuentasPage />} />
               <Route path="categorias" element={<CategoriasPage />} />
-              <Route path="etiquetas" element={<Navigate to="/mas" replace />} />
+              <Route path="etiquetas" element={<EtiquetasPage />} />
               <Route path="plantillas" element={<PlantillasPage />} />
               <Route path="objetivos" element={<ObjetivosPage />} />
               <Route path="planificacion" element={<PlanificacionPage />} />

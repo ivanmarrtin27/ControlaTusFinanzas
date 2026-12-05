@@ -1637,6 +1637,42 @@ button.chip:active {
   white-space: nowrap;
 }
 
+/* Etiquetas en filas de movimientos — chips suaves Green Deck */
+.money-row-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.28rem;
+  margin-top: 0.18rem;
+  max-width: 100%;
+}
+
+.tx-tag-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.28rem;
+  max-width: 8.5rem;
+  padding: 0.14rem 0.42rem 0.14rem 0.28rem;
+  border-radius: var(--radius-full);
+  border: 1px solid color-mix(in srgb, var(--tag-color, var(--accent)) 42%, transparent);
+  background: color-mix(in srgb, var(--tag-color, var(--accent)) 16%, var(--surface));
+  color: var(--text);
+  font-size: 0.68rem;
+  font-weight: 600;
+  line-height: 1.15;
+  letter-spacing: 0.01em;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.tx-tag-pill-dot {
+  width: 0.38rem;
+  height: 0.38rem;
+  border-radius: var(--radius-full);
+  flex-shrink: 0;
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, #fff 14%, transparent);
+}
+
 .amount-income {
   color: var(--success);
 }
@@ -1675,6 +1711,10 @@ button.chip:active {
 @media (min-width: 481px) {
   .filters-grid-compact {
     grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .filters-grid-compact:has(> .field:nth-child(3)) {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
   }
 }
 

@@ -19,6 +19,7 @@ import { resolveDefaultAccountId, setLastAccountId } from '@/lib/txDefaults'
 import type {
   Account,
   Category,
+  Tag,
   Transaction,
   TransactionTemplate,
   TransactionType,
@@ -32,6 +33,7 @@ export interface TransactionFormValues {
   account_id: string
   category_id: string
   occurred_at: string
+  tag_ids: string[]
 }
 
 export type TransactionSubmitValues = {
@@ -42,6 +44,7 @@ export type TransactionSubmitValues = {
   account_id: string
   category_id: string | null
   occurred_at: string
+  tag_ids: string[]
   receipt_file: File | null
   clear_receipt: boolean
   /**
@@ -54,10 +57,11 @@ export type TransactionSubmitValues = {
 interface TransactionFormProps {
   accounts: Account[]
   categories: Category[]
+  tags?: Tag[]
   templates?: TransactionTemplate[]
   /** Plantilla ya elegida fuera del form (p. ej. chips de la lista). */
   initialTemplate?: TransactionTemplate | null
-  initial?: Partial<Transaction> & { type?: TransactionType }
+  initial?: Partial<Transaction> & { type?: TransactionType; tag_ids?: string[] }
   submitLabel: string
   cancelLabel?: string
   onSubmit: (values: TransactionSubmitValues) => Promise<void>
@@ -93,12 +97,14 @@ function buildInitial(
       : resolveDefaultAccountId(accounts, initial?.account_id),
     category_id: initial?.category_id ?? cats[0]?.id ?? '',
     occurred_at: toDateInputValue(initial?.occurred_at ?? new Date()),
+    tag_ids: initial?.tag_ids ?? [],
   }
 }
 
 export function TransactionForm({
   accounts,
   categories,
+  tags = [],
   templates = [],
   initialTemplate = null,
   initial,
@@ -189,6 +195,16 @@ export function TransactionForm({
     if (parsedAmount == null || parsedAmount <= 0) return []
     return distributeAmount(parsedAmount, splits, activeAccounts)
   }, [activeTemplate, parsedAmount, activeAccounts, isEdit])
+
+  function toggleTag(tagId: string) {
+    setValues((v) => {
+      const has = v.tag_ids.includes(tagId)
+      return {
+        ...v,
+        tag_ids: has ? v.tag_ids.filter((id) => id !== tagId) : [...v.tag_ids, tagId],
+      }
+    })
+  }
 
   function applyTemplate(tpl: TransactionTemplate) {
     const splits = normalizeTemplateSplits(tpl)
@@ -285,6 +301,7 @@ export function TransactionForm({
         ...base,
         amount,
         account_id: accountId,
+        tag_ids: values.tag_ids,
         distribution,
       })
       setLastAccountId(accountId)
@@ -450,6 +467,32 @@ export function TransactionForm({
               )
             })}
           </ul>
+        </div>
+      ) : null}
+
+      {tags.length > 0 ? (
+        <div className="field">
+          <span className="field-label">Etiquetas</span>
+          <div className="chip-row chip-row-scroll" role="group" aria-label="Etiquetas del movimiento">
+            {tags.map((tag) => {
+              const active = values.tag_ids.includes(tag.id)
+              return (
+                <button
+                  key={tag.id}
+                  type="button"
+                  className={`chip${active ? ' chip-active' : ''}`}
+                  style={
+                    active
+                      ? { borderColor: tag.color, background: `${tag.color}33` }
+                      : { borderColor: tag.color }
+                  }
+                  onClick={() => toggleTag(tag.id)}
+                >
+                  {tag.name}
+                </button>
+              )
+            })}
+          </div>
         </div>
       ) : null}
 

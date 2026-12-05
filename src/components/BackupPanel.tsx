@@ -106,7 +106,7 @@ export function BackupPanel() {
       <p className="field-hint" style={{ marginBottom: '0.75rem' }}>
         Exporta o restaura un JSON versionado (v{BACKUP_SCHEMA_VERSION}) con cuentas, categorías,
         movimientos, transferencias, presupuestos, recurrentes, objetivos, aportaciones, deudas,
-        plantillas rápidas y preferencias de perfil. No incluye contraseñas ni sesión.
+        etiquetas, plantillas rápidas y preferencias de perfil. No incluye contraseñas ni sesión.
         Las fotos de tickets no van en el JSON (solo la ruta `receipt_path` si existe); hay que
         volver a adjuntarlas tras importar. Las copias v1/v2 siguen siendo importables.
       </p>

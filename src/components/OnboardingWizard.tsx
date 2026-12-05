@@ -18,8 +18,9 @@ import {
   MoneyApiError,
 } from '@/lib/moneyApi'
 import { isOnboardingDone, markOnboardingDone } from '@/lib/onboarding'
+import { setTransactionTags } from '@/lib/tagApi'
 import { setLastAccountId } from '@/lib/txDefaults'
-import type { Account, AccountType, Category } from '@/types/database'
+import type { Account, AccountType, Category, Tag } from '@/types/database'
 
 type Step = 1 | 2 | 3
 
@@ -31,6 +32,7 @@ export interface OnboardingWizardProps {
   loading: boolean
   accounts: Account[]
   categories: Category[]
+  tags: Tag[]
   refresh: () => Promise<void>
 }
 
@@ -40,6 +42,7 @@ export function OnboardingWizard({
   loading,
   accounts,
   categories,
+  tags,
   refresh,
 }: OnboardingWizardProps) {
   const toast = useToast()
@@ -114,8 +117,8 @@ export function OnboardingWizard({
 
   async function handleCreateExpense(values: TransactionSubmitValues) {
     if (!userId) throw new MoneyApiError('Inicia sesión para guardar movimientos.')
-    const { receipt_file: _r, clear_receipt: _c, distribution: _d, ...payload } = values
-    await createTransaction({
+    const { tag_ids, receipt_file: _r, clear_receipt: _c, distribution: _d, ...payload } = values
+    const created = await createTransaction({
       user_id: userId,
       type: payload.type,
       amount: payload.amount,
@@ -125,6 +128,9 @@ export function OnboardingWizard({
       category_id: payload.category_id,
       occurred_at: payload.occurred_at,
     })
+    if (tag_ids.length > 0) {
+      await setTransactionTags(userId, created.id, tag_ids)
+    }
     toast.success('Gasto registrado')
     await refresh()
     setStep(3)
@@ -204,6 +210,7 @@ export function OnboardingWizard({
             key={accounts.map((a) => a.id).join(',') || 'empty'}
             accounts={accounts}
             categories={categories}
+            tags={tags}
             initial={{ type: 'expense' }}
             submitLabel="Guardar gasto"
             cancelLabel="Omitir"
