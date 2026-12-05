@@ -70,6 +70,8 @@ interface TransactionFormProps {
   onTypeChange?: (type: TransactionType) => void
   /** Switch Añadir sheet to transfer mode (create only). */
   onRequestTransfer?: () => void
+  /** When false, parent owns Gasto/Ingreso/Transferir chips (stable sheet chrome). */
+  showTypeChips?: boolean
   currency?: string
 }
 
@@ -111,6 +113,7 @@ export function TransactionForm({
   onBusyChange,
   onTypeChange,
   onRequestTransfer,
+  showTypeChips = true,
   currency = 'EUR',
 }: TransactionFormProps) {
   const [values, setValues] = useState(() => buildInitial(accounts, categories, initial))
@@ -307,7 +310,7 @@ export function TransactionForm({
       onSubmit={(e) => void handleSubmit(e)}
       noValidate
     >
-      {!lockType ? (
+      {!lockType && showTypeChips ? (
         <div className="chip-row tx-type-chips" role="group" aria-label="Tipo de movimiento">
           <button
             type="button"

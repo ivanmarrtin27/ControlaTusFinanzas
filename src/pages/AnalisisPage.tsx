@@ -30,7 +30,7 @@ import {
 const PRESETS: { id: PeriodPreset; label: string }[] = [
   { id: 'this_month', label: 'Este mes' },
   { id: 'last_month', label: 'Mes pasado' },
-  { id: 'custom', label: 'Rango' },
+  { id: 'custom', label: 'Personalizado' },
 ]
 
 function defaultCustomFrom(): string {
@@ -119,16 +119,18 @@ export function AnalisisPage() {
             ))}
           </div>
           {preset === 'custom' ? (
-            <div className="filters-grid" style={{ marginTop: '0.85rem' }}>
+            <div className="period-custom-range" style={{ marginTop: '0.85rem' }}>
               <Input
                 label="Desde"
                 type="date"
+                className="input-date"
                 value={customFrom}
                 onChange={(e) => setCustomFrom(e.target.value)}
               />
               <Input
                 label="Hasta"
                 type="date"
+                className="input-date"
                 value={customTo}
                 onChange={(e) => setCustomTo(e.target.value)}
               />

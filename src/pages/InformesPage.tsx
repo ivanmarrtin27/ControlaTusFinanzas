@@ -181,16 +181,18 @@ export function InformesPage() {
                 ))}
               </div>
               {preset === 'custom' ? (
-                <div className="filters-grid" style={{ marginTop: '0.75rem' }}>
+                <div className="period-custom-range" style={{ marginTop: '0.75rem' }}>
                   <Input
                     label="Desde"
                     type="date"
+                    className="input-date"
                     value={customFrom}
                     onChange={(e) => setCustomFrom(e.target.value)}
                   />
                   <Input
                     label="Hasta"
                     type="date"
+                    className="input-date"
                     value={customTo}
                     onChange={(e) => setCustomTo(e.target.value)}
                   />

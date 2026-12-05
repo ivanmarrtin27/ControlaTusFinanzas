@@ -1167,18 +1167,74 @@ button.chip:active {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
   justify-content: stretch;
-  gap: 0.45rem;
+  align-items: stretch;
+  gap: 0.4rem;
   flex-wrap: nowrap;
   overflow: visible;
+  width: 100%;
+  max-width: 100%;
+  box-sizing: border-box;
 }
 
 .period-chips .chip {
   width: 100%;
   min-width: 0;
-  padding-inline: 0.35rem;
+  max-width: 100%;
+  box-sizing: border-box;
+  padding-inline: 0.28rem;
+  font-size: clamp(0.68rem, 2.65vw, var(--text-chip));
   white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
+  overflow: visible;
+  text-overflow: clip;
+  justify-content: center;
+}
+
+/* Scale would clip the edge chips against the card on narrow phones */
+.period-chips button.chip:hover,
+.period-chips button.chip:active {
+  transform: none;
+}
+
+/* Custom period: center native date pickers (“elegir una fecha”) */
+.period-custom-range {
+  display: grid;
+  gap: 0.75rem;
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  justify-items: center;
+}
+
+.period-custom-range .field {
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  align-items: center;
+}
+
+.period-custom-range .field-label {
+  width: 100%;
+  text-align: center;
+}
+
+.period-custom-range .input[type='date'],
+.period-custom-range .input-date {
+  width: 100%;
+  max-width: 100%;
+  text-align: center;
+}
+
+.period-custom-range .input[type='date']::-webkit-date-and-time-value,
+.period-custom-range .input-date::-webkit-date-and-time-value {
+  text-align: center;
+  width: 100%;
+}
+
+@media (min-width: 480px) {
+  .period-custom-range {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    justify-items: stretch;
+  }
 }
 
 /* Cuentas (and similar) — filter chips evenly across width */
@@ -2018,8 +2074,35 @@ button.chip:active {
 
 /* Shared body wrapper: Gasto/Ingreso ↔ Transferir swap inside one Sheet (no remount flash) */
 .sheet-mode-body {
+  display: grid;
+  gap: var(--page-stack-gap);
   min-width: 0;
   max-width: 100%;
+}
+
+.sheet-mode-body > .tx-type-chips {
+  /* Keep chips pinned under the sheet header while the form body scrolls/swaps. */
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  margin: 0;
+  padding-bottom: 0.15rem;
+  background: var(--surface);
+}
+
+.sheet-mode-form {
+  min-width: 0;
+  max-width: 100%;
+}
+
+/*
+  Money add sheet is bottom-anchored and content-sized by default. Transfer form is
+  shorter than ingreso/gasto, so the panel top used to jump. Lock height so header
+  + chips stay put; only the form body below swaps.
+*/
+.sheet-panel:has(.sheet-mode-body) {
+  height: calc(100% - 0.75rem);
+  max-height: calc(100% - 0.75rem);
 }
 
 /* Keep Guardar/Cancelar visible while scrolling long sheet forms */
@@ -2075,6 +2158,11 @@ button.chip:active {
     /* % of sheet-root (visualViewport-pinned), not layout dvh — avoids keyboard jump. */
     max-height: min(85%, 42rem);
     animation-name: gd-sheet-in;
+  }
+
+  .sheet-panel:has(.sheet-mode-body) {
+    height: min(85%, 42rem);
+    max-height: min(85%, 42rem);
   }
 
   .sheet-footer {

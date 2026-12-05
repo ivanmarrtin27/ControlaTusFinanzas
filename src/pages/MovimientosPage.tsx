@@ -676,21 +676,17 @@ export function MovimientosPage() {
       </div>
 
       {/*
-        One sheet shell for ingreso/gasto/transfer. Swapping TransactionForm ↔
-        TransferForm must NOT remount the panel (that caused the Transferir chip flash).
+        One sheet shell for ingreso/gasto/transfer. Stable title + shared chips
+        stay mounted; only the form body swaps (avoids top chrome jump).
       */}
       <Sheet
         open={sheetMode !== null}
         title={
-          sheetMode === 'transfer'
-            ? editingTransfer
-              ? 'Editar transferencia'
-              : 'Nueva transferencia'
+          editingTransfer
+            ? 'Editar transferencia'
             : editingTx
               ? 'Editar movimiento'
-              : formType === 'income'
-                ? 'Nuevo ingreso'
-                : 'Nuevo gasto'
+              : 'Añadir'
         }
         // Create ingreso/gasto: TransactionForm autofocuses amount. Edit: no keyboard.
         initialFocus="panel"
@@ -767,63 +763,102 @@ export function MovimientosPage() {
         }
       >
         <div className="sheet-mode-body">
-          {sheetMode === 'transfer' ? (
-            <TransferForm
-              key={editingTransfer?.id ?? `new-transfer-${transferFormKey}`}
-              formId={TRANSFER_FORM_ID}
-              showActions={false}
-              onBusyChange={setTransferBusy}
-              onRequestTransaction={
-                editingTransfer
-                  ? undefined
-                  : (type) => {
-                      setTransferBusy(false)
-                      setEditingTransfer(null)
-                      setTransferPrefill(null)
-                      openNewTransaction(type)
-                    }
-              }
-              currency={currency}
-              accounts={money.accounts}
-              initial={editingTransfer ?? transferPrefill ?? undefined}
-              submitLabel={editingTransfer ? 'Guardar cambios' : 'Transferir'}
-              onSubmit={handleSaveTransfer}
-              onCancel={closeMoneySheet}
-            />
-          ) : (
-            <TransactionForm
-              key={editingTx?.id ?? `new-${formKey}`}
-              formId={TX_FORM_ID}
-              showActions={false}
-              onBusyChange={setTxBusy}
-              onTypeChange={setFormType}
-              onRequestTransfer={
-                editingTx
-                  ? undefined
-                  : () => {
-                      setTxBusy(false)
-                      setEditingTx(null)
-                      setAppliedTemplate(null)
-                      openNewTransfer()
-                    }
-              }
-              currency={currency}
-              accounts={money.accounts}
-              categories={money.categories}
-              templates={templates}
-              initialTemplate={editingTx ? null : appliedTemplate}
-              initial={formInitial}
-              submitLabel={
-                editingTx
-                  ? 'Guardar cambios'
-                  : formType === 'income'
-                    ? 'Crear ingreso'
-                    : 'Crear gasto'
-              }
-              onSubmit={handleSaveTransaction}
-              onCancel={closeMoneySheet}
-            />
-          )}
+          {!editingTx && !editingTransfer ? (
+            <div className="chip-row tx-type-chips" role="group" aria-label="Tipo de movimiento">
+              <button
+                type="button"
+                className={`chip chip-expense${
+                  sheetMode === 'transaction' && formType === 'expense' ? ' chip-active' : ''
+                }`}
+                aria-current={
+                  sheetMode === 'transaction' && formType === 'expense' ? 'true' : undefined
+                }
+                onClick={() => {
+                  if (sheetMode === 'transaction' && formType === 'expense') return
+                  setTransferBusy(false)
+                  setEditingTransfer(null)
+                  setTransferPrefill(null)
+                  openNewTransaction('expense')
+                }}
+              >
+                Gasto
+              </button>
+              <button
+                type="button"
+                className={`chip chip-income${
+                  sheetMode === 'transaction' && formType === 'income' ? ' chip-active' : ''
+                }`}
+                aria-current={
+                  sheetMode === 'transaction' && formType === 'income' ? 'true' : undefined
+                }
+                onClick={() => {
+                  if (sheetMode === 'transaction' && formType === 'income') return
+                  setTransferBusy(false)
+                  setEditingTransfer(null)
+                  setTransferPrefill(null)
+                  openNewTransaction('income')
+                }}
+              >
+                Ingreso
+              </button>
+              <button
+                type="button"
+                className={`chip chip-transfer${sheetMode === 'transfer' ? ' chip-active' : ''}`}
+                aria-current={sheetMode === 'transfer' ? 'true' : undefined}
+                onClick={() => {
+                  if (sheetMode === 'transfer') return
+                  setTxBusy(false)
+                  setEditingTx(null)
+                  setAppliedTemplate(null)
+                  openNewTransfer()
+                }}
+              >
+                Transferir
+              </button>
+            </div>
+          ) : null}
+
+          <div className="sheet-mode-form">
+            {sheetMode === 'transfer' ? (
+              <TransferForm
+                key={editingTransfer?.id ?? `new-transfer-${transferFormKey}`}
+                formId={TRANSFER_FORM_ID}
+                showActions={false}
+                showTypeChips={false}
+                onBusyChange={setTransferBusy}
+                currency={currency}
+                accounts={money.accounts}
+                initial={editingTransfer ?? transferPrefill ?? undefined}
+                submitLabel={editingTransfer ? 'Guardar cambios' : 'Transferir'}
+                onSubmit={handleSaveTransfer}
+                onCancel={closeMoneySheet}
+              />
+            ) : (
+              <TransactionForm
+                key={editingTx?.id ?? `new-${formKey}`}
+                formId={TX_FORM_ID}
+                showActions={false}
+                showTypeChips={false}
+                onBusyChange={setTxBusy}
+                onTypeChange={setFormType}
+                currency={currency}
+                accounts={money.accounts}
+                categories={money.categories}
+                templates={templates}
+                initialTemplate={editingTx ? null : appliedTemplate}
+                initial={formInitial}
+                submitLabel={
+                  editingTx
+                    ? 'Guardar cambios'
+                    : formType === 'income'
+                      ? 'Crear ingreso'
+                      : 'Crear gasto'
+                }
+                onSubmit={handleSaveTransaction}
+                onCancel={closeMoneySheet}
+              />
+            )}
+          </div>
         </div>
       </Sheet>
     </main>

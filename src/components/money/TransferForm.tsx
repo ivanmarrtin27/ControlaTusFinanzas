@@ -26,6 +26,8 @@ interface TransferFormProps {
   onBusyChange?: (busy: boolean) => void
   /** Switch Añadir sheet back to ingreso/gasto (create only). */
   onRequestTransaction?: (type: Extract<TransactionType, 'expense' | 'income'>) => void
+  /** When false, parent owns Gasto/Ingreso/Transferir chips (stable sheet chrome). */
+  showTypeChips?: boolean
   currency?: string
 }
 
@@ -39,6 +41,7 @@ export function TransferForm({
   showActions = true,
   onBusyChange,
   onRequestTransaction,
+  showTypeChips = true,
   currency = 'EUR',
 }: TransferFormProps) {
   const isEdit = Boolean(initial && 'id' in initial && initial.id)
@@ -148,7 +151,7 @@ export function TransferForm({
       onSubmit={(e) => void handleSubmit(e)}
       noValidate
     >
-      {onRequestTransaction && !isEdit ? (
+      {showTypeChips && onRequestTransaction && !isEdit ? (
         <div className="chip-row tx-type-chips" role="group" aria-label="Tipo de movimiento">
           <button
             type="button"
