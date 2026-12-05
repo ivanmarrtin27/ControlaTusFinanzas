@@ -181,6 +181,7 @@ export function TransferForm({
           value={fromId}
           onChange={(e) => setFromId(e.target.value)}
           options={options}
+          placeholder={options.length ? undefined : 'Crea una cuenta primero'}
         />
         <div className="transfer-route-connector" aria-hidden="true">
           <span className="transfer-route-mark">
@@ -193,30 +194,36 @@ export function TransferForm({
           value={toId}
           onChange={(e) => setToId(e.target.value)}
           options={options}
+          placeholder={options.length ? undefined : 'Crea otra cuenta'}
         />
       </div>
 
-      <AmountInput
-        label="Importe"
-        name="amount"
-        currency={currency}
-        placeholder="0,00"
-        value={amount}
-        onChange={setAmount}
-      />
-      <DateField
-        label="Fecha"
-        name="occurred_at"
-        value={occurredAt}
-        onChange={setOccurredAt}
-      />
-      <Input
-        label="Concepto (opcional)"
-        name="concept"
-        value={concept}
-        onChange={(e) => setConcept(e.target.value)}
-        placeholder="Transferencia"
-      />
+      <div className="transfer-details">
+        <AmountInput
+          label="Importe"
+          name="amount"
+          currency={currency}
+          placeholder="0,00"
+          value={amount}
+          onChange={setAmount}
+          enterKeyHint="next"
+        />
+        <DateField
+          label="Fecha"
+          name="occurred_at"
+          value={occurredAt}
+          onChange={setOccurredAt}
+        />
+        <Input
+          label="Notas (opcional)"
+          name="concept"
+          value={concept}
+          onChange={(e) => setConcept(e.target.value)}
+          placeholder="Transferencia"
+          autoComplete="off"
+          enterKeyHint="done"
+        />
+      </div>
 
       {error ? (
         <p className="field-error" role="alert">
