@@ -25,7 +25,7 @@ export function PrivacidadPage() {
           <ul className="privacy-list">
             <li>Email y, si usas Google, datos básicos de identidad del proveedor.</li>
             <li>Preferencias de perfil (nombre, moneda, color de acento).</li>
-            <li>Datos que introduces: cuentas, categorías, movimientos, transferencias, límites, recurrentes, objetivos, deudas y etiquetas.</li>
+            <li>Datos que introduces: cuentas, categorías, movimientos, transferencias, límites, recurrentes, objetivos, deudas y plantillas.</li>
             <li>En el navegador: sesión, preferencias locales (acento, recordatorios descartados) y, si lo instalas, caché PWA.</li>
           </ul>
         </Card>

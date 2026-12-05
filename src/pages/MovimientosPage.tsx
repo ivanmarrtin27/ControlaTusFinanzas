@@ -37,7 +37,6 @@ import {
   setQuickAddIntent,
   type QuickAddType,
 } from '@/lib/quickAdd'
-import { setTransactionTags } from '@/lib/tagApi'
 import { listTemplates } from '@/lib/templateApi'
 import type {
   Transaction,
@@ -48,7 +47,7 @@ import type {
 
 type SheetMode = 'transaction' | 'transfer' | null
 
-type Prefill = Partial<Transaction> & { type?: TransactionType; tag_ids?: string[] }
+type Prefill = Partial<Transaction> & { type?: TransactionType }
 
 type TypeFilter = TransactionType | 'all' | 'transfer'
 
@@ -73,19 +72,20 @@ export function MovimientosPage() {
   const [query, setQuery] = useState('')
   const [accountId, setAccountId] = useState('')
   const [categoryId, setCategoryId] = useState('')
-  const [tagId, setTagId] = useState('')
   const [typeFilter, setTypeFilter] = useState<TypeFilter>('all')
   const [sheetMode, setSheetMode] = useState<SheetMode>(null)
   const [editingTx, setEditingTx] = useState<Transaction | null>(null)
   const [editingTransfer, setEditingTransfer] = useState<Transfer | null>(null)
   const [transferPrefill, setTransferPrefill] = useState<Partial<Transfer> | null>(null)
-  const [prefill, setPrefill] = useState<Prefill>({ type: 'expense', tag_ids: [] })
+  const [prefill, setPrefill] = useState<Prefill>({ type: 'expense' })
   const [formKey, setFormKey] = useState(0)
   const [transferFormKey, setTransferFormKey] = useState(0)
   const [busyError, setBusyError] = useState<string | null>(null)
   const [templates, setTemplates] = useState<TransactionTemplate[]>([])
   const [txBusy, setTxBusy] = useState(false)
   const [transferBusy, setTransferBusy] = useState(false)
+  const [formType, setFormType] = useState<TransactionType>('expense')
+  const [appliedTemplate, setAppliedTemplate] = useState<TransactionTemplate | null>(null)
   const quickOpenHandledRef = useRef(false)
 
   const refreshTemplates = useCallback(async () => {
@@ -103,20 +103,6 @@ export function MovimientosPage() {
   useEffect(() => {
     void refreshTemplates()
   }, [refreshTemplates])
-
-  const tagNamesByTransaction = useMemo(() => {
-    const map = new Map<string, string>()
-    for (const [txId, ids] of money.tagsByTransaction) {
-      map.set(
-        txId,
-        ids
-          .map((id) => money.tagsById.get(id)?.name ?? '')
-          .filter(Boolean)
-          .join(' '),
-      )
-    }
-    return map
-  }, [money.tagsByTransaction, money.tagsById])
 
   useEffect(() => {
     const nuevo = searchParams.get('nuevo')
@@ -170,8 +156,9 @@ export function MovimientosPage() {
     setPrefill({
       type,
       account_id: cuenta,
-      tag_ids: [],
     })
+    setFormType(type)
+    setAppliedTemplate(null)
     setEditingTx(null)
     setFormKey((k) => k + 1)
     setSheetMode('transaction')
@@ -187,6 +174,7 @@ export function MovimientosPage() {
 
   function applyTemplate(tpl: TransactionTemplate) {
     setEditingTx(null)
+    setAppliedTemplate(tpl)
     setPrefill({
       type: tpl.type,
       amount: tpl.amount,
@@ -194,8 +182,8 @@ export function MovimientosPage() {
       note: tpl.note,
       account_id: tpl.account_id ?? undefined,
       category_id: tpl.category_id,
-      tag_ids: [],
     })
+    setFormType(tpl.type)
     setFormKey((k) => k + 1)
     setSheetMode('transaction')
   }
@@ -207,23 +195,17 @@ export function MovimientosPage() {
       query,
       accountId: accountId || undefined,
       categoryId: categoryId || undefined,
-      tagId: tagId || undefined,
       type: typeFilter === 'all' ? 'all' : typeFilter,
       accountsById: money.accountsById,
       categoriesById: money.categoriesById,
-      tagsByTransaction: money.tagsByTransaction,
-      tagNamesByTransaction,
     })
   }, [
     money.transactions,
     money.accountsById,
     money.categoriesById,
-    money.tagsByTransaction,
-    tagNamesByTransaction,
     query,
     accountId,
     categoryId,
-    tagId,
     typeFilter,
   ])
 
@@ -260,7 +242,9 @@ export function MovimientosPage() {
   }, [filteredTx, filteredTransfers, typeFilter])
 
   function openNewTransaction(type: TransactionType = 'expense') {
-    setPrefill({ type, tag_ids: [] })
+    setPrefill({ type })
+    setFormType(type)
+    setAppliedTemplate(null)
     setEditingTx(null)
     setFormKey((k) => k + 1)
     setSheetMode('transaction')
@@ -275,6 +259,8 @@ export function MovimientosPage() {
 
   function openEditTransaction(tx: Transaction) {
     setEditingTx(tx)
+    setFormType(tx.type)
+    setAppliedTemplate(null)
     setFormKey((k) => k + 1)
     setSheetMode('transaction')
   }
@@ -290,15 +276,46 @@ export function MovimientosPage() {
     if (!money.userId) throw new MoneyApiError('Inicia sesión para guardar movimientos.')
     setBusyError(null)
     const wasEdit = Boolean(editingTx)
-    const { tag_ids, receipt_file, clear_receipt, ...payload } = values
+    const { receipt_file, clear_receipt, distribution, ...payload } = values
     let txId = editingTx?.id
     let previousPath = editingTx?.receipt_path ?? null
 
     if (editingTx) {
-      await updateTransaction(editingTx.id, payload)
+      await updateTransaction(editingTx.id, {
+        type: payload.type,
+        amount: payload.amount,
+        concept: payload.concept,
+        note: payload.note,
+        account_id: payload.account_id,
+        category_id: payload.category_id,
+        occurred_at: payload.occurred_at,
+      })
+    } else if (distribution && distribution.length > 1) {
+      const createdIds: string[] = []
+      for (const leg of distribution) {
+        const created = await createTransaction({
+          user_id: money.userId,
+          type: payload.type,
+          amount: leg.amount,
+          concept: payload.concept,
+          note: payload.note,
+          account_id: leg.account_id,
+          category_id: payload.category_id,
+          occurred_at: payload.occurred_at,
+          receipt_path: null,
+        })
+        createdIds.push(created.id)
+      }
+      txId = createdIds[0]
     } else {
       const created = await createTransaction({
-        ...payload,
+        type: payload.type,
+        amount: payload.amount,
+        concept: payload.concept,
+        note: payload.note,
+        account_id: payload.account_id,
+        category_id: payload.category_id,
+        occurred_at: payload.occurred_at,
         user_id: money.userId,
         receipt_path: null,
       })
@@ -306,8 +323,6 @@ export function MovimientosPage() {
     }
 
     if (!txId) throw new MoneyApiError('No se pudo obtener el movimiento.')
-
-    await setTransactionTags(money.userId, txId, tag_ids)
 
     if (receipt_file) {
       const path = await uploadReceipt(money.userId, txId, receipt_file)
@@ -330,7 +345,14 @@ export function MovimientosPage() {
 
     setSheetMode(null)
     setEditingTx(null)
-    toast.success(wasEdit ? 'Movimiento actualizado' : 'Movimiento guardado')
+    const multi = Boolean(distribution && distribution.length > 1)
+    toast.success(
+      wasEdit
+        ? 'Movimiento actualizado'
+        : multi
+          ? `Guardados ${distribution!.length} movimientos`
+          : 'Movimiento guardado',
+    )
     await money.refresh()
   }
 
@@ -402,19 +424,9 @@ export function MovimientosPage() {
       .filter((c) => typeFilter === 'all' || typeFilter === 'transfer' || c.kind === typeFilter)
       .map((c) => ({ value: c.id, label: c.name })),
   ]
-  const tagOptions = [
-    { value: '', label: 'Todas las etiquetas' },
-    ...money.tags.map((t) => ({ value: t.id, label: t.name })),
-  ]
+  const formInitial: Prefill = editingTx ? { ...editingTx } : prefill
 
-  const formInitial: Prefill = editingTx
-    ? {
-        ...editingTx,
-        tag_ids: money.tagsByTransaction.get(editingTx.id) ?? [],
-      }
-    : prefill
-
-  const filtersActive = Boolean(query || accountId || categoryId || tagId || typeFilter !== 'all')
+  const filtersActive = Boolean(query || accountId || categoryId || typeFilter !== 'all')
 
   return (
     <main className="page page-movimientos">
@@ -496,16 +508,6 @@ export function MovimientosPage() {
               options={categoryOptions}
               disabled={typeFilter === 'transfer'}
             />
-            {money.tags.length > 0 ? (
-              <Select
-                label="Etiqueta"
-                hideLabel
-                value={tagId}
-                onChange={(e) => setTagId(e.target.value)}
-                options={tagOptions}
-                disabled={typeFilter === 'transfer'}
-              />
-            ) : null}
           </div>
 
           {filtersActive ? (
@@ -516,7 +518,6 @@ export function MovimientosPage() {
                 setQuery('')
                 setAccountId('')
                 setCategoryId('')
-                setTagId('')
                 setTypeFilter('all')
               }}
             >
@@ -545,7 +546,6 @@ export function MovimientosPage() {
                     setQuery('')
                     setAccountId('')
                     setCategoryId('')
-                    setTagId('')
                     setTypeFilter('all')
                   }}
                 >
@@ -572,15 +572,11 @@ export function MovimientosPage() {
                 const category = tx.category_id
                   ? money.categoriesById.get(tx.category_id)
                   : undefined
-                const txTags = (money.tagsByTransaction.get(tx.id) ?? [])
-                  .map((id) => money.tagsById.get(id))
-                  .filter(Boolean)
                 const signed = tx.type === 'income' ? tx.amount : -tx.amount
                 const metaParts = [
                   formatShortDate(tx.occurred_at),
                   account?.name,
                   category?.name,
-                  txTags.length > 0 ? txTags.map((t) => t!.name).join(', ') : null,
                 ].filter(Boolean)
                 return (
                   <button
@@ -655,7 +651,13 @@ export function MovimientosPage() {
 
       <Sheet
         open={sheetMode === 'transaction'}
-        title={editingTx ? 'Editar movimiento' : 'Nuevo movimiento'}
+        title={
+          editingTx
+            ? 'Editar movimiento'
+            : formType === 'income'
+              ? 'Nuevo ingreso'
+              : 'Nuevo gasto'
+        }
         // Create ingreso/gasto: TransactionForm autofocuses amount. Edit: no keyboard.
         initialFocus="panel"
         onClose={() => {
@@ -690,36 +692,39 @@ export function MovimientosPage() {
             <Button
               type="submit"
               form={TX_FORM_ID}
+              variant={formType === 'income' ? 'income' : 'expense'}
               disabled={txBusy || money.activeAccounts.length === 0}
             >
-              {txBusy ? 'Guardando…' : editingTx ? 'Guardar cambios' : 'Crear movimiento'}
+              {txBusy
+                ? 'Guardando…'
+                : editingTx
+                  ? 'Guardar cambios'
+                  : formType === 'income'
+                    ? 'Crear ingreso'
+                    : 'Crear gasto'}
             </Button>
           </div>
         }
       >
-        {!editingTx && templates.length > 0 ? (
-          <div style={{ marginBottom: '0.85rem' }}>
-            <p className="muted" style={{ fontSize: '0.8rem', margin: '0 0 0.35rem' }}>
-              Aplicar plantilla
-            </p>
-            <TemplateChips
-              templates={templates}
-              currency={currency}
-              onSelect={applyTemplate}
-            />
-          </div>
-        ) : null}
         <TransactionForm
           key={editingTx?.id ?? `new-${formKey}`}
           formId={TX_FORM_ID}
           showActions={false}
           onBusyChange={setTxBusy}
+          onTypeChange={setFormType}
           currency={currency}
           accounts={money.accounts}
           categories={money.categories}
-          tags={money.tags}
+          templates={templates}
+          initialTemplate={editingTx ? null : appliedTemplate}
           initial={formInitial}
-          submitLabel={editingTx ? 'Guardar cambios' : 'Crear movimiento'}
+          submitLabel={
+            editingTx
+              ? 'Guardar cambios'
+              : formType === 'income'
+                ? 'Crear ingreso'
+                : 'Crear gasto'
+          }
           onSubmit={handleSaveTransaction}
           onCancel={() => {
             setSheetMode(null)

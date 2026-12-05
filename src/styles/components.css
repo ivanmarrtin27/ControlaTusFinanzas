@@ -108,6 +108,36 @@
   transform: scale(0.97);
 }
 
+.btn-income {
+  background: var(--success);
+  color: var(--text-on-accent);
+  border-color: transparent;
+}
+
+.btn-income:hover:not(:disabled) {
+  background: var(--accent-hover);
+  transform: scale(1.04);
+}
+
+.btn-income:active:not(:disabled) {
+  transform: scale(0.97);
+}
+
+.btn-expense {
+  background: var(--danger);
+  color: var(--text);
+  border-color: transparent;
+}
+
+.btn-expense:hover:not(:disabled) {
+  background: var(--danger-hover);
+  transform: scale(1.04);
+}
+
+.btn-expense:active:not(:disabled) {
+  transform: scale(0.97);
+}
+
 .btn-block {
   width: 100%;
 }
@@ -270,6 +300,99 @@ button.chip:active {
   border-color: transparent;
   box-shadow: none;
   font-weight: 700;
+}
+
+.tx-type-chips .chip-income.chip-active {
+  background: var(--success);
+  color: #04140a;
+  border-color: transparent;
+}
+
+.tx-type-chips .chip-expense.chip-active {
+  background: var(--danger);
+  color: #fff;
+  border-color: transparent;
+}
+
+.money-form--income .amount-input-wrap:focus-within {
+  border-color: color-mix(in srgb, var(--success) 70%, transparent);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--success) 22%, transparent);
+}
+
+.money-form--expense .amount-input-wrap:focus-within {
+  border-color: color-mix(in srgb, var(--danger) 70%, transparent);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--danger) 22%, transparent);
+}
+
+.template-chip-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  margin-left: 0.3rem;
+  min-width: 1.1rem;
+  height: 1.1rem;
+  padding: 0 0.2rem;
+  border-radius: var(--radius-full);
+  background: color-mix(in srgb, var(--accent) 28%, transparent);
+  font-size: 0.65rem;
+  font-weight: 700;
+}
+
+.template-chip-amount {
+  opacity: 0.75;
+  margin-left: 0.35rem;
+  font-size: 0.75rem;
+}
+
+.split-preview {
+  border: 1px solid color-mix(in srgb, var(--accent) 28%, var(--border));
+  background: color-mix(in srgb, var(--accent) 8%, var(--surface-elevated));
+  border-radius: var(--radius);
+  padding: 0.75rem 0.85rem;
+}
+
+.split-preview-title {
+  margin: 0 0 0.45rem;
+  font-size: 0.8rem;
+  font-weight: 650;
+  color: var(--text-muted);
+}
+
+.split-preview-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 0.35rem;
+}
+
+.split-preview-list li {
+  display: flex;
+  justify-content: space-between;
+  gap: 0.75rem;
+  align-items: baseline;
+  font-size: 0.9rem;
+}
+
+.template-splits {
+  display: grid;
+  gap: 0.55rem;
+}
+
+.template-split-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 4.5rem auto;
+  gap: 0.4rem;
+  align-items: center;
+}
+
+.template-split-row .field {
+  margin: 0;
+}
+
+.template-split-spacer {
+  width: var(--tap-min);
+  height: 1px;
 }
 
 .amount-input-wrap {
@@ -1459,7 +1582,7 @@ button.chip:active {
 .color-swatches {
   display: flex;
   flex-wrap: wrap;
-  gap: 0.5rem;
+  gap: 0.55rem;
   align-items: center;
 }
 
@@ -1469,20 +1592,47 @@ button.chip:active {
   min-width: var(--tap-min);
   min-height: var(--tap-min);
   border-radius: var(--radius-full);
-  border: 2px solid transparent;
+  border: 2px solid color-mix(in srgb, #fff 12%, transparent);
   padding: 0;
   cursor: pointer;
+  transform: scale(1);
+  transition:
+    transform 180ms var(--ease-out),
+    box-shadow 180ms var(--ease-out),
+    border-color 180ms var(--ease-out);
+  box-shadow: 0 0 0 0 transparent;
+}
+
+.color-swatch:hover {
+  transform: scale(1.1);
+  box-shadow: 0 0 0 3px color-mix(in srgb, #fff 16%, transparent);
+}
+
+.color-swatch:active {
+  transform: scale(0.94);
 }
 
 .color-swatch.active {
   border-color: var(--text);
-  box-shadow: 0 0 0 2px var(--bg);
+  box-shadow:
+    0 0 0 2px var(--bg),
+    0 0 0 4px color-mix(in srgb, var(--accent) 55%, transparent);
+  transform: scale(1.08);
 }
 
 .color-swatch-custom {
   position: relative;
   overflow: hidden;
-  background: conic-gradient(from 90deg, #1db954, #0e7490, #7c3aed, #c2410c, #1db954);
+  background: conic-gradient(
+    from 90deg,
+    #1db954,
+    #22d3ee,
+    #818cf8,
+    #f472b6,
+    #fbbf24,
+    #f97316,
+    #1db954
+  );
 }
 
 .color-swatch-custom input {

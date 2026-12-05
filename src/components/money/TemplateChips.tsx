@@ -1,4 +1,5 @@
 import { formatMoney } from '@/lib/currency'
+import { isMultiAccountTemplate } from '@/lib/templateSplits'
 import type { TransactionTemplate } from '@/types/database'
 
 interface TemplateChipsProps {
@@ -6,6 +7,7 @@ interface TemplateChipsProps {
   currency?: string
   onSelect: (template: TransactionTemplate) => void
   emptyHint?: boolean
+  selectedId?: string | null
 }
 
 export function TemplateChips({
@@ -13,6 +15,7 @@ export function TemplateChips({
   currency = 'EUR',
   onSelect,
   emptyHint = false,
+  selectedId = null,
 }: TemplateChipsProps) {
   if (templates.length === 0) {
     if (!emptyHint) return null
@@ -25,20 +28,33 @@ export function TemplateChips({
 
   return (
     <div className="chip-row template-chips" role="group" aria-label="Plantillas rápidas">
-      {templates.map((tpl) => (
-        <button
-          key={tpl.id}
-          type="button"
-          className="chip"
-          onClick={() => onSelect(tpl)}
-          title={`${tpl.name} · ${formatMoney(tpl.amount, currency)}`}
-        >
-          <span>{tpl.name}</span>
-          <span className="mono" style={{ opacity: 0.75, marginLeft: '0.35rem', fontSize: '0.75rem' }}>
-            {formatMoney(tpl.amount, currency)}
-          </span>
-        </button>
-      ))}
+      {templates.map((tpl) => {
+        const multi = isMultiAccountTemplate(tpl)
+        const active = selectedId === tpl.id
+        return (
+          <button
+            key={tpl.id}
+            type="button"
+            className={`chip${active ? ' chip-active' : ''}`}
+            onClick={() => onSelect(tpl)}
+            title={
+              multi
+                ? `${tpl.name} · distribución entre cuentas · ${formatMoney(tpl.amount, currency)}`
+                : `${tpl.name} · ${formatMoney(tpl.amount, currency)}`
+            }
+          >
+            <span>{tpl.name}</span>
+            {multi ? (
+              <span className="template-chip-badge" aria-hidden>
+                %
+              </span>
+            ) : null}
+            <span className="mono template-chip-amount">
+              {formatMoney(tpl.amount, currency)}
+            </span>
+          </button>
+        )
+      })}
     </div>
   )
 }

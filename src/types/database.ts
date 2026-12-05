@@ -63,6 +63,12 @@ export type Transaction = {
   updated_at: string
 }
 
+/** Tramo de % sobre cuentas en una plantilla (JSONB `account_splits`). */
+export type TemplateAccountSplit = {
+  account_id: string
+  percentage: number
+}
+
 export type TransactionTemplate = {
   id: string
   user_id: string
@@ -73,6 +79,11 @@ export type TransactionTemplate = {
   category_id: string | null
   note: string | null
   sort_order: number
+  /**
+   * Distribución porcentual entre cuentas (suma 100).
+   * Null/[] → comportamiento simple con `account_id` al 100%.
+   */
+  account_splits: TemplateAccountSplit[] | null
   created_at: string
 }
 
@@ -296,6 +307,7 @@ type Tables = {
       category_id?: string | null
       note?: string | null
       sort_order?: number
+      account_splits?: TemplateAccountSplit[] | null
       created_at?: string
     }
     Update: {
@@ -306,6 +318,7 @@ type Tables = {
       category_id?: string | null
       note?: string | null
       sort_order?: number
+      account_splits?: TemplateAccountSplit[] | null
     }
     Relationships: []
   }

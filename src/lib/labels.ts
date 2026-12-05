@@ -76,13 +76,18 @@ export const DEBT_STATUS_LABELS: Record<DebtStatus, string> = {
   settled: 'Saldada',
 }
 
+/** Paleta viva profesional alineada con Green Deck (contraste sobre fondo oscuro). */
 export const ACCOUNT_COLOR_PRESETS = [
-  '#1DB954',
-  '#0E7490',
-  '#7C3AED',
-  '#C2410C',
-  '#B45309',
-  '#059669',
-  '#64748B',
-  '#E11D48',
+  '#1DB954', // verde marca
+  '#22D3EE', // cian vivo
+  '#38BDF8', // azul cielo
+  '#818CF8', // índigo suave
+  '#F472B6', // rosa
+  '#FB7185', // coral
+  '#FBBF24', // ámbar
+  '#F97316', // naranja
+  '#34D399', // esmeralda
+  '#A3E635', // lima
+  '#E11D48', // rojo gasto
+  '#94A3B8', // pizarra
 ] as const

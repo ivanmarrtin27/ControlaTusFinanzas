@@ -19,7 +19,6 @@ import {
   IconPlus,
   IconReports,
   IconSettings,
-  IconTags,
   IconTemplates,
   type IconProps,
 } from '@/components/layout/icons'
@@ -38,7 +37,6 @@ const railLinks: {
   { to: '/recordatorios', label: 'Recordatorios', Icon: IconBell },
   { to: '/cuentas', label: 'Cuentas', Icon: IconAccounts },
   { to: '/categorias', label: 'Categorías', Icon: IconCategories },
-  { to: '/etiquetas', label: 'Etiquetas', Icon: IconTags },
   { to: '/plantillas', label: 'Plantillas', Icon: IconTemplates },
   { to: '/objetivos', label: 'Objetivos', Icon: IconGoals },
   { to: '/planificacion', label: 'Planificación', Icon: IconPlan },

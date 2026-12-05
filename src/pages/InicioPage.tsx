@@ -131,7 +131,6 @@ export function InicioPage() {
           loading={money.loading}
           accounts={money.accounts}
           categories={money.categories}
-          tags={money.tags}
           refresh={money.refresh}
         />
         <ConfigBanner configured={money.configured} error={money.error} />

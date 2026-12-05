@@ -1,15 +1,27 @@
-import { useEffect, useRef, useState, type FormEvent } from 'react'
+import { useEffect, useMemo, useRef, useState, type FormEvent } from 'react'
 import { ReceiptField } from '@/components/money/ReceiptField'
+import { TemplateChips } from '@/components/money/TemplateChips'
 import { AmountInput } from '@/components/ui/AmountInput'
 import { Button } from '@/components/ui/Button'
 import { Input } from '@/components/ui/Input'
 import { Select } from '@/components/ui/Select'
 import { Textarea } from '@/components/ui/Textarea'
-import { numberToAmountInput, parseUserAmount } from '@/lib/currency'
+import { formatMoney, numberToAmountInput, parseUserAmount } from '@/lib/currency'
 import { dateInputToIso, toDateInputValue } from '@/lib/dates'
 import { accountOptionLabel } from '@/lib/labels'
+import {
+  distributeAmount,
+  isMultiAccountTemplate,
+  normalizeTemplateSplits,
+} from '@/lib/templateSplits'
 import { resolveDefaultAccountId, setLastAccountId } from '@/lib/txDefaults'
-import type { Account, Category, Tag, Transaction, TransactionType } from '@/types/database'
+import type {
+  Account,
+  Category,
+  Transaction,
+  TransactionTemplate,
+  TransactionType,
+} from '@/types/database'
 
 export interface TransactionFormValues {
   type: TransactionType
@@ -19,7 +31,6 @@ export interface TransactionFormValues {
   account_id: string
   category_id: string
   occurred_at: string
-  tag_ids: string[]
 }
 
 export type TransactionSubmitValues = {
@@ -30,30 +41,32 @@ export type TransactionSubmitValues = {
   account_id: string
   category_id: string | null
   occurred_at: string
-  tag_ids: string[]
   receipt_file: File | null
   clear_receipt: boolean
+  /**
+   * Si hay plantilla multi-cuenta, una pata por cuenta.
+   * El padre crea un movimiento por cada elemento (o uno solo si length === 1).
+   */
+  distribution?: { account_id: string; amount: number }[]
 }
 
 interface TransactionFormProps {
   accounts: Account[]
   categories: Category[]
-  tags?: Tag[]
-  initial?: Partial<Transaction> & { type?: TransactionType; tag_ids?: string[] }
+  templates?: TransactionTemplate[]
+  /** Plantilla ya elegida fuera del form (p. ej. chips de la lista). */
+  initialTemplate?: TransactionTemplate | null
+  initial?: Partial<Transaction> & { type?: TransactionType }
   submitLabel: string
   cancelLabel?: string
   onSubmit: (values: TransactionSubmitValues) => Promise<void>
   onCancel: () => void
-  /** When true, show receipt upload controls. */
   enableReceipt?: boolean
-  /** Hide income/expense chips and keep `initial.type` (or expense). */
   lockType?: boolean
-  /** Associate external footer submit buttons via the HTML `form` attribute. */
   formId?: string
-  /** When false, Cancel/Submit are omitted (use Sheet footer + formId). */
   showActions?: boolean
-  /** Notify parent when saving starts/stops (for external footer buttons). */
   onBusyChange?: (busy: boolean) => void
+  onTypeChange?: (type: TransactionType) => void
   currency?: string
 }
 
@@ -75,14 +88,14 @@ function buildInitial(
       : resolveDefaultAccountId(accounts, initial?.account_id),
     category_id: initial?.category_id ?? cats[0]?.id ?? '',
     occurred_at: toDateInputValue(initial?.occurred_at ?? new Date()),
-    tag_ids: initial?.tag_ids ?? [],
   }
 }
 
 export function TransactionForm({
   accounts,
   categories,
-  tags = [],
+  templates = [],
+  initialTemplate = null,
   initial,
   submitLabel,
   cancelLabel = 'Cancelar',
@@ -93,6 +106,7 @@ export function TransactionForm({
   formId,
   showActions = true,
   onBusyChange,
+  onTypeChange,
   currency = 'EUR',
 }: TransactionFormProps) {
   const [values, setValues] = useState(() => buildInitial(accounts, categories, initial))
@@ -100,6 +114,9 @@ export function TransactionForm({
   const [saving, setSaving] = useState(false)
   const [receiptFile, setReceiptFile] = useState<File | null>(null)
   const [clearReceipt, setClearReceipt] = useState(false)
+  const [activeTemplate, setActiveTemplate] = useState<TransactionTemplate | null>(
+    () => initialTemplate,
+  )
   const amountRef = useRef<HTMLInputElement>(null)
   const isEdit = Boolean(initial && 'id' in initial && initial.id)
   const hasExtras =
@@ -112,8 +129,10 @@ export function TransactionForm({
     onBusyChange?.(saving)
   }, [saving, onBusyChange])
 
-  // Accounts often arrive after the sheet opens (cold navigate from Inicio/Cuentas).
-  // Without this sync, <select> can show the first label while account_id stays "".
+  useEffect(() => {
+    onTypeChange?.(values.type)
+  }, [values.type, onTypeChange])
+
   useEffect(() => {
     if (isEdit) return
     setValues((v) => {
@@ -125,8 +144,7 @@ export function TransactionForm({
     })
   }, [accounts, isEdit, initial?.account_id])
 
-  // Intentional: only Añadir ingreso/gasto (create) autofocuses amount → keyboard OK.
-  // Editar movimiento must not open the keyboard on sheet open.
+  // Solo autofocus importe al crear (no al editar) → teclado iOS OK.
   useEffect(() => {
     if (isEdit) return
     const node = amountRef.current
@@ -146,12 +164,50 @@ export function TransactionForm({
     .filter((a) => a.is_active || a.id === values.account_id)
     .map((a) => ({ value: a.id, label: accountOptionLabel(a) }))
 
-  function toggleTag(tagId: string) {
+  const typeTemplates = useMemo(
+    () => templates.filter((t) => t.type === values.type),
+    [templates, values.type],
+  )
+
+  const activeAccounts = useMemo(
+    () => new Set(accounts.filter((a) => a.is_active).map((a) => a.id)),
+    [accounts],
+  )
+
+  const parsedAmount = parseUserAmount(values.amount)
+  const splitPreview = useMemo(() => {
+    if (!activeTemplate || isEdit) return []
+    const splits = normalizeTemplateSplits(activeTemplate)
+    if (splits.length <= 1) return []
+    const total = parsedAmount != null && parsedAmount > 0 ? parsedAmount : activeTemplate.amount
+    return distributeAmount(total, splits, activeAccounts)
+  }, [activeTemplate, parsedAmount, activeAccounts, isEdit])
+
+  function applyTemplate(tpl: TransactionTemplate) {
+    const splits = normalizeTemplateSplits(tpl)
+    const primaryAccount =
+      splits[0]?.account_id ??
+      tpl.account_id ??
+      values.account_id
+    setActiveTemplate(tpl)
     setValues((v) => {
-      const has = v.tag_ids.includes(tagId)
+      const nextType = tpl.type
+      const nextCats = categories.filter((c) => c.is_active && c.kind === nextType)
+      const keepAmount = parseUserAmount(v.amount)
       return {
         ...v,
-        tag_ids: has ? v.tag_ids.filter((id) => id !== tagId) : [...v.tag_ids, tagId],
+        type: nextType,
+        amount:
+          keepAmount != null && keepAmount > 0
+            ? v.amount
+            : numberToAmountInput(tpl.amount),
+        concept: tpl.name,
+        note: tpl.note ?? '',
+        account_id: primaryAccount || v.account_id,
+        category_id:
+          tpl.category_id && nextCats.some((c) => c.id === tpl.category_id)
+            ? tpl.category_id
+            : (nextCats[0]?.id ?? ''),
       }
     })
   }
@@ -174,32 +230,59 @@ export function TransactionForm({
       setError('Crea una cuenta antes de registrar un movimiento.')
       return
     }
-    const accountId =
-      values.account_id && accountOptions.some((o) => o.value === values.account_id)
-        ? values.account_id
-        : (accountOptions[0]?.value ?? '')
-    if (!accountId) {
-      setError('Selecciona una cuenta.')
-      return
-    }
     if (!values.occurred_at) {
       setError('Selecciona una fecha.')
       return
     }
 
+    const occurredAt = dateInputToIso(values.occurred_at)
+    const base = {
+      type: values.type,
+      concept: values.concept.trim(),
+      note: values.note.trim() || null,
+      category_id: values.category_id || null,
+      occurred_at: occurredAt,
+      receipt_file: receiptFile,
+      clear_receipt: clearReceipt,
+    }
+
+    let distribution: { account_id: string; amount: number }[] | undefined
+    let accountId = values.account_id
+
+    if (!isEdit && activeTemplate && isMultiAccountTemplate(activeTemplate)) {
+      const legs = distributeAmount(
+        amount,
+        normalizeTemplateSplits(activeTemplate),
+        activeAccounts,
+      )
+      if (legs.length === 0) {
+        setError('La plantilla no tiene cuentas válidas para repartir el importe.')
+        return
+      }
+      if (legs.some((l) => !activeAccounts.has(l.account_id))) {
+        setError('Alguna cuenta de la plantilla ya no existe o está inactiva.')
+        return
+      }
+      distribution = legs.map((l) => ({ account_id: l.account_id, amount: l.amount }))
+      accountId = legs[0]!.account_id
+    } else {
+      accountId =
+        values.account_id && accountOptions.some((o) => o.value === values.account_id)
+          ? values.account_id
+          : (accountOptions[0]?.value ?? '')
+      if (!accountId) {
+        setError('Selecciona una cuenta.')
+        return
+      }
+    }
+
     setSaving(true)
     try {
       await onSubmit({
-        type: values.type,
+        ...base,
         amount,
-        concept: values.concept.trim(),
-        note: values.note.trim() || null,
         account_id: accountId,
-        category_id: values.category_id || null,
-        occurred_at: dateInputToIso(values.occurred_at),
-        tag_ids: values.tag_ids,
-        receipt_file: receiptFile,
-        clear_receipt: clearReceipt,
+        distribution,
       })
       setLastAccountId(accountId)
     } catch (err) {
@@ -210,20 +293,24 @@ export function TransactionForm({
     setSaving(false)
   }
 
+  const toneClass = values.type === 'income' ? 'money-form--income' : 'money-form--expense'
+  const multiSplit = splitPreview.length > 1
+
   return (
     <form
       id={formId}
-      className="money-form"
+      className={`money-form ${toneClass}`}
       onSubmit={(e) => void handleSubmit(e)}
       noValidate
     >
       {!lockType ? (
-        <div className="chip-row" role="group" aria-label="Tipo de movimiento">
+        <div className="chip-row tx-type-chips" role="group" aria-label="Tipo de movimiento">
           <button
             type="button"
-            className={`chip${values.type === 'expense' ? ' chip-active' : ''}`}
+            className={`chip chip-expense${values.type === 'expense' ? ' chip-active' : ''}`}
             onClick={() =>
               setValues((v) => {
+                setActiveTemplate(null)
                 const nextCats = categories.filter((c) => c.is_active && c.kind === 'expense')
                 return {
                   ...v,
@@ -239,9 +326,10 @@ export function TransactionForm({
           </button>
           <button
             type="button"
-            className={`chip${values.type === 'income' ? ' chip-active' : ''}`}
+            className={`chip chip-income${values.type === 'income' ? ' chip-active' : ''}`}
             onClick={() =>
               setValues((v) => {
+                setActiveTemplate(null)
                 const nextCats = categories.filter((c) => c.is_active && c.kind === 'income')
                 return {
                   ...v,
@@ -268,6 +356,7 @@ export function TransactionForm({
         onChange={(amount) => setValues((v) => ({ ...v, amount }))}
         enterKeyHint="next"
       />
+
       <Input
         label="Concepto"
         name="concept"
@@ -282,53 +371,72 @@ export function TransactionForm({
           label="Cuenta"
           name="account_id"
           value={values.account_id}
-          onChange={(e) => setValues((v) => ({ ...v, account_id: e.target.value }))}
+          onChange={(e) => {
+            setActiveTemplate(null)
+            setValues((v) => ({ ...v, account_id: e.target.value }))
+          }}
           options={accountOptions}
           placeholder={accountOptions.length ? undefined : 'Crea una cuenta primero'}
+          disabled={multiSplit}
         />
-        <Input
-          label="Fecha"
-          name="occurred_at"
-          type="date"
-          value={values.occurred_at}
-          onChange={(e) => setValues((v) => ({ ...v, occurred_at: e.target.value }))}
+        <Select
+          label="Categoría"
+          name="category_id"
+          value={values.category_id}
+          onChange={(e) => setValues((v) => ({ ...v, category_id: e.target.value }))}
+          options={[
+            {
+              value: '',
+              label: categoryOptions.length ? 'Sin categoría' : 'Sin categorías activas',
+            },
+            ...categoryOptions,
+          ]}
         />
       </div>
 
-      <Select
-        label="Categoría"
-        name="category_id"
-        value={values.category_id}
-        onChange={(e) => setValues((v) => ({ ...v, category_id: e.target.value }))}
-        options={[
-          { value: '', label: categoryOptions.length ? 'Sin categoría' : 'Sin categorías activas' },
-          ...categoryOptions,
-        ]}
+      {multiSplit ? (
+        <p className="muted split-hint" style={{ margin: '-0.35rem 0 0', fontSize: '0.8rem' }}>
+          La cuenta se reparte según la plantilla (ver vista previa abajo).
+        </p>
+      ) : null}
+
+      <Input
+        label="Fecha"
+        name="occurred_at"
+        type="date"
+        value={values.occurred_at}
+        onChange={(e) => setValues((v) => ({ ...v, occurred_at: e.target.value }))}
       />
 
-      {tags.length > 0 ? (
+      {!isEdit && typeTemplates.length > 0 ? (
         <div className="field">
-          <span className="field-label">Etiquetas</span>
-          <div className="chip-row chip-row-scroll" role="group" aria-label="Etiquetas del movimiento">
-            {tags.map((tag) => {
-              const active = values.tag_ids.includes(tag.id)
+          <span className="field-label">Plantilla</span>
+          <TemplateChips
+            templates={typeTemplates}
+            currency={currency}
+            onSelect={applyTemplate}
+            selectedId={activeTemplate?.id}
+          />
+        </div>
+      ) : null}
+
+      {splitPreview.length > 1 ? (
+        <div className="split-preview" aria-live="polite">
+          <p className="split-preview-title">Distribución</p>
+          <ul className="split-preview-list">
+            {splitPreview.map((leg) => {
+              const account = accounts.find((a) => a.id === leg.account_id)
               return (
-                <button
-                  key={tag.id}
-                  type="button"
-                  className={`chip${active ? ' chip-active' : ''}`}
-                  style={
-                    active
-                      ? { borderColor: tag.color, background: `${tag.color}33` }
-                      : { borderColor: tag.color }
-                  }
-                  onClick={() => toggleTag(tag.id)}
-                >
-                  {tag.name}
-                </button>
+                <li key={leg.account_id}>
+                  <span>
+                    {account?.name ?? 'Cuenta'}{' '}
+                    <span className="muted">({leg.percentage}%)</span>
+                  </span>
+                  <span className="mono">{formatMoney(leg.amount, currency)}</span>
+                </li>
               )
             })}
-          </div>
+          </ul>
         </div>
       ) : null}
 
@@ -368,7 +476,11 @@ export function TransactionForm({
           <Button type="button" variant="secondary" onClick={onCancel} disabled={saving}>
             {cancelLabel}
           </Button>
-          <Button type="submit" disabled={saving || accountOptions.length === 0}>
+          <Button
+            type="submit"
+            variant={values.type === 'income' ? 'income' : 'expense'}
+            disabled={saving || accountOptions.length === 0}
+          >
             {saving ? 'Guardando…' : submitLabel}
           </Button>
         </div>

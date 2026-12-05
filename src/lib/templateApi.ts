@@ -1,6 +1,7 @@
 import { MoneyApiError } from '@/lib/moneyApi'
 import { isSupabaseConfigured, supabase } from '@/lib/supabase'
 import { toNumber } from '@/lib/balances'
+import { parseAccountSplits } from '@/lib/templateSplits'
 import type { Database, TransactionTemplate } from '@/types/database'
 
 type TemplateInsert = Database['public']['Tables']['transaction_templates']['Insert']
@@ -19,7 +20,12 @@ function throwFromError(error: { message: string } | null): never {
 }
 
 function mapTemplate(row: TransactionTemplate): TransactionTemplate {
-  return { ...row, amount: toNumber(row.amount) }
+  const splits = parseAccountSplits(row.account_splits)
+  return {
+    ...row,
+    amount: toNumber(row.amount),
+    account_splits: splits.length > 0 ? splits : null,
+  }
 }
 
 export async function listTemplates(userId: string): Promise<TransactionTemplate[]> {

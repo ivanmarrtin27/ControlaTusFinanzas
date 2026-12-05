@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react'
+import { useCallback, useEffect, useMemo, useState } from 'react'
 import { ConfigBanner } from '@/components/money/ConfigBanner'
 import { AmountInput } from '@/components/ui/AmountInput'
 import { Button } from '@/components/ui/Button'
@@ -13,6 +13,7 @@ import { useAuth } from '@/contexts/AuthContext'
 import { useToast } from '@/contexts/ToastContext'
 import { useMoneyData } from '@/hooks/useMoneyData'
 import { formatMoney, numberToAmountInput, parseUserAmount } from '@/lib/currency'
+import { accountOptionLabel } from '@/lib/labels'
 import { MoneyApiError } from '@/lib/moneyApi'
 import {
   createTemplate,
@@ -21,28 +22,60 @@ import {
   seedExampleTemplates,
   updateTemplate,
 } from '@/lib/templateApi'
+import {
+  distributeAmount,
+  normalizeTemplateSplits,
+  serializeAccountSplits,
+  splitsSum,
+  splitsSumIsValid,
+  type TemplateAccountSplit,
+} from '@/lib/templateSplits'
 import type { TransactionTemplate, TransactionType } from '@/types/database'
+
+type SplitDraft = { account_id: string; percentage: string }
 
 type Draft = {
   id?: string
   name: string
   type: TransactionType
   amount: string
-  account_id: string
   category_id: string
   note: string
   sort_order: string
+  splits: SplitDraft[]
 }
 
 const emptyDraft = (): Draft => ({
   name: '',
-  type: 'expense',
+  type: 'income',
   amount: '',
-  account_id: '',
   category_id: '',
   note: '',
   sort_order: '0',
+  splits: [{ account_id: '', percentage: '100' }],
 })
+
+function splitsFromTemplate(tpl: TransactionTemplate): SplitDraft[] {
+  const normalized = normalizeTemplateSplits(tpl)
+  if (normalized.length === 0) {
+    return [{ account_id: '', percentage: '100' }]
+  }
+  return normalized.map((s) => ({
+    account_id: s.account_id,
+    percentage: String(s.percentage).replace('.', ','),
+  }))
+}
+
+function parseSplitDrafts(drafts: SplitDraft[]): TemplateAccountSplit[] {
+  const out: TemplateAccountSplit[] = []
+  for (const row of drafts) {
+    if (!row.account_id) continue
+    const pct = parseUserAmount(row.percentage)
+    if (pct == null || pct <= 0) continue
+    out.push({ account_id: row.account_id, percentage: pct })
+  }
+  return out
+}
 
 export function PlantillasPage() {
   const { profile } = useAuth()
@@ -79,9 +112,10 @@ export function PlantillasPage() {
   }, [refresh])
 
   function openCreate() {
+    const firstAccount = money.activeAccounts[0]?.id ?? ''
     setDraft({
       ...emptyDraft(),
-      account_id: money.activeAccounts[0]?.id ?? '',
+      splits: [{ account_id: firstAccount, percentage: '100' }],
     })
     setFormError(null)
     setSheetOpen(true)
@@ -93,10 +127,10 @@ export function PlantillasPage() {
       name: tpl.name,
       type: tpl.type,
       amount: numberToAmountInput(tpl.amount),
-      account_id: tpl.account_id ?? '',
       category_id: tpl.category_id ?? '',
       note: tpl.note ?? '',
       sort_order: String(tpl.sort_order),
+      splits: splitsFromTemplate(tpl),
     })
     setFormError(null)
     setSheetOpen(true)
@@ -118,18 +152,35 @@ export function PlantillasPage() {
       return
     }
 
+    const splits = parseSplitDrafts(draft.splits)
+    if (splits.length === 0) {
+      setFormError('Añade al menos una cuenta con porcentaje mayor que 0.')
+      return
+    }
+    if (!splitsSumIsValid(splits)) {
+      setFormError(`Los porcentajes deben sumar 100% (ahora ${splitsSum(splits).toFixed(1)}%).`)
+      return
+    }
+    const accountIds = new Set(splits.map((s) => s.account_id))
+    if (accountIds.size !== splits.length) {
+      setFormError('No repitas la misma cuenta en varios tramos.')
+      return
+    }
+
     setSaving(true)
     setFormError(null)
     const wasEdit = Boolean(draft.id)
     try {
+      const serialized = serializeAccountSplits(splits)
       const payload = {
         name,
         type: draft.type,
         amount,
-        account_id: draft.account_id || null,
+        account_id: splits[0]!.account_id,
         category_id: draft.category_id || null,
         note: draft.note.trim() || null,
         sort_order: Number.parseInt(draft.sort_order, 10) || 0,
+        account_splits: serialized,
       }
       if (draft.id) {
         await updateTemplate(draft.id, payload)
@@ -182,19 +233,26 @@ export function PlantillasPage() {
     .filter((c) => c.is_active && c.kind === draft.type)
     .map((c) => ({ value: c.id, label: c.name }))
 
-  const accountOptions = [
-    { value: '', label: 'Sin cuenta fija' },
-    ...money.accounts
-      .filter((a) => a.is_active || a.id === draft.account_id)
-      .map((a) => ({ value: a.id, label: a.name })),
-  ]
+  const accountSelectOptions = money.accounts
+    .filter((a) => a.is_active || draft.splits.some((s) => s.account_id === a.id))
+    .map((a) => ({ value: a.id, label: accountOptionLabel(a) }))
+
+  const parsedSplits = useMemo(() => parseSplitDrafts(draft.splits), [draft.splits])
+  const pctSum = splitsSum(parsedSplits)
+  const previewAmount = parseUserAmount(draft.amount)
+  const distributionPreview = useMemo(() => {
+    if (previewAmount == null || previewAmount <= 0 || parsedSplits.length === 0) return []
+    return distributeAmount(previewAmount, parsedSplits)
+  }, [previewAmount, parsedSplits])
 
   return (
     <main className="page">
       <header className="page-header page-header-row">
         <div>
           <h1>Plantillas</h1>
-          <p className="page-header-lead">Prefills de movimientos habituales.</p>
+          <p className="page-header-lead">
+            Atajos con importe fijo o reparto % entre cuentas.
+          </p>
         </div>
         <Button size="sm" onClick={openCreate} disabled={!money.userId}>
           Nueva
@@ -209,10 +267,15 @@ export function PlantillasPage() {
         ) : templates.length === 0 ? (
           <EmptyState
             title="Sin plantillas"
-            description="Crea plantillas como «Café» o «Nómina» y aplícalas desde Movimientos o Inicio."
+            description="Crea plantillas como «Nómina» (50% banco, 40% inversión, 10% ahorro) y aplícalas al añadir un movimiento."
             action={
               <div className="header-actions">
-                <Button size="sm" variant="secondary" onClick={() => void handleSeedExamples()} disabled={saving}>
+                <Button
+                  size="sm"
+                  variant="secondary"
+                  onClick={() => void handleSeedExamples()}
+                  disabled={saving}
+                >
                   Añadir ejemplos
                 </Button>
                 <Button size="sm" onClick={openCreate}>
@@ -224,10 +287,25 @@ export function PlantillasPage() {
         ) : (
           <div className="money-list">
             {templates.map((tpl) => {
-              const account = tpl.account_id ? money.accountsById.get(tpl.account_id) : undefined
+              const splits = normalizeTemplateSplits(tpl)
+              const multi = splits.length > 1
+              const account =
+                splits[0]?.account_id != null
+                  ? money.accountsById.get(splits[0].account_id)
+                  : undefined
               const category = tpl.category_id
                 ? money.categoriesById.get(tpl.category_id)
                 : undefined
+              const splitLabel = multi
+                ? splits
+                    .map((s) => {
+                      const name = money.accountsById.get(s.account_id)?.name ?? '?'
+                      return `${s.percentage}% ${name}`
+                    })
+                    .join(' · ')
+                : account
+                  ? account.name
+                  : null
               return (
                 <button
                   key={tpl.id}
@@ -242,10 +320,17 @@ export function PlantillasPage() {
                     }}
                   />
                   <span className="money-row-main">
-                    <strong>{tpl.name}</strong>
-                    <span className="muted">
+                    <strong>
+                      {tpl.name}
+                      {multi ? (
+                        <span className="money-row-badge" title="Distribución porcentual">
+                          %
+                        </span>
+                      ) : null}
+                    </strong>
+                    <span className="muted money-row-meta">
                       {tpl.type === 'income' ? 'Ingreso' : 'Gasto'}
-                      {account ? ` · ${account.name}` : ''}
+                      {splitLabel ? ` · ${splitLabel}` : ''}
                       {category ? ` · ${category.name}` : ''}
                     </span>
                   </span>
@@ -268,23 +353,28 @@ export function PlantillasPage() {
         onClose={() => setSheetOpen(false)}
         footer={
           draft.id ? (
-            <Button variant="destructive" block onClick={() => void handleDelete()} disabled={saving}>
+            <Button
+              variant="destructive"
+              block
+              onClick={() => void handleDelete()}
+              disabled={saving}
+            >
               Eliminar plantilla
             </Button>
           ) : null
         }
       >
-        <div className="money-form">
+        <div className={`money-form money-form--${draft.type}`}>
           <Input
             label="Nombre"
             value={draft.name}
             onChange={(e) => setDraft((d) => ({ ...d, name: e.target.value }))}
             required
           />
-          <div className="chip-row" role="group" aria-label="Tipo">
+          <div className="chip-row tx-type-chips" role="group" aria-label="Tipo">
             <button
               type="button"
-              className={`chip${draft.type === 'expense' ? ' chip-active' : ''}`}
+              className={`chip chip-expense${draft.type === 'expense' ? ' chip-active' : ''}`}
               onClick={() =>
                 setDraft((d) => ({
                   ...d,
@@ -297,7 +387,7 @@ export function PlantillasPage() {
             </button>
             <button
               type="button"
-              className={`chip${draft.type === 'income' ? ' chip-active' : ''}`}
+              className={`chip chip-income${draft.type === 'income' ? ' chip-active' : ''}`}
               onClick={() =>
                 setDraft((d) => ({
                   ...d,
@@ -310,19 +400,116 @@ export function PlantillasPage() {
             </button>
           </div>
           <AmountInput
-            label="Importe"
+            label="Importe de referencia"
             currency={currency}
             value={draft.amount}
             onChange={(amount) => setDraft((d) => ({ ...d, amount }))}
             placeholder="0,00"
             required
           />
-          <Select
-            label="Cuenta (opcional)"
-            value={draft.account_id}
-            onChange={(e) => setDraft((d) => ({ ...d, account_id: e.target.value }))}
-            options={accountOptions}
-          />
+
+          <div className="field">
+            <div className="section-head" style={{ marginBottom: '0.4rem' }}>
+              <span className="field-label" style={{ margin: 0 }}>
+                Distribución por cuentas
+              </span>
+              <span
+                className={`muted${Math.abs(pctSum - 100) > 0.05 && parsedSplits.length > 0 ? ' field-error' : ''}`}
+                style={{ fontSize: '0.8rem' }}
+              >
+                Suma: {pctSum.toFixed(1)}%
+              </span>
+            </div>
+            <div className="template-splits">
+              {draft.splits.map((row, index) => (
+                <div key={index} className="template-split-row">
+                  <Select
+                    label={`Cuenta ${index + 1}`}
+                    hideLabel
+                    value={row.account_id}
+                    onChange={(e) =>
+                      setDraft((d) => {
+                        const next = [...d.splits]
+                        next[index] = { ...next[index]!, account_id: e.target.value }
+                        return { ...d, splits: next }
+                      })
+                    }
+                    options={[
+                      { value: '', label: 'Elegir cuenta' },
+                      ...accountSelectOptions,
+                    ]}
+                  />
+                  <Input
+                    label="%"
+                    hideLabel
+                    inputMode="decimal"
+                    value={row.percentage}
+                    onChange={(e) =>
+                      setDraft((d) => {
+                        const next = [...d.splits]
+                        next[index] = { ...next[index]!, percentage: e.target.value }
+                        return { ...d, splits: next }
+                      })
+                    }
+                    placeholder="%"
+                    aria-label={`Porcentaje tramo ${index + 1}`}
+                  />
+                  {draft.splits.length > 1 ? (
+                    <Button
+                      type="button"
+                      variant="ghost"
+                      size="sm"
+                      aria-label="Quitar tramo"
+                      onClick={() =>
+                        setDraft((d) => ({
+                          ...d,
+                          splits: d.splits.filter((_, i) => i !== index),
+                        }))
+                      }
+                    >
+                      ✕
+                    </Button>
+                  ) : (
+                    <span className="template-split-spacer" aria-hidden />
+                  )}
+                </div>
+              ))}
+              <Button
+                type="button"
+                variant="secondary"
+                size="sm"
+                onClick={() =>
+                  setDraft((d) => ({
+                    ...d,
+                    splits: [...d.splits, { account_id: '', percentage: '' }],
+                  }))
+                }
+              >
+                Añadir cuenta
+              </Button>
+            </div>
+          </div>
+
+          {distributionPreview.length > 0 ? (
+            <div className="split-preview" aria-live="polite">
+              <p className="split-preview-title">Vista previa del reparto</p>
+              <ul className="split-preview-list">
+                {distributionPreview.map((leg) => {
+                  const account = money.accountsById.get(leg.account_id)
+                  return (
+                    <li key={`${leg.account_id}-${leg.percentage}`}>
+                      <span>
+                        {account?.name ?? 'Cuenta'}{' '}
+                        <span className="muted">({leg.percentage}%)</span>
+                      </span>
+                      <span className="mono">{formatMoney(leg.amount, currency)}</span>
+                    </li>
+                  )
+                })}
+              </ul>
+            </div>
+          ) : null}
+
           <Select
             label="Categoría (opcional)"
             value={draft.category_id}
@@ -348,7 +535,11 @@ export function PlantillasPage() {
             <Button type="button" variant="secondary" onClick={() => setSheetOpen(false)}>
               Cancelar
             </Button>
-            <Button onClick={() => void handleSave()} disabled={saving}>
+            <Button
+              variant={draft.type === 'income' ? 'income' : 'expense'}
+              onClick={() => void handleSave()}
+              disabled={saving}
+            >
               {saving ? 'Guardando…' : 'Guardar'}
             </Button>
           </div>
