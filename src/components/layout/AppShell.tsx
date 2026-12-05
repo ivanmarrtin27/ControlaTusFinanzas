@@ -30,17 +30,17 @@ const railLinks: {
   Icon: ComponentType<IconProps>
 }[] = [
   { to: '/', label: 'Inicio', end: true, Icon: IconHome },
-  { to: '/movimientos', label: 'Movimientos', Icon: IconMovements },
-  { to: '/analisis', label: 'Análisis', Icon: IconAnalysis },
-  { to: '/plantillas', label: 'Plantillas', Icon: IconTemplates },
-  { to: '/informes', label: 'Informes', Icon: IconReports },
-  { to: '/calendario', label: 'Calendario', Icon: IconCalendar },
-  { to: '/recordatorios', label: 'Recordatorios', Icon: IconBell },
   { to: '/cuentas', label: 'Cuentas', Icon: IconAccounts },
+  { to: '/movimientos', label: 'Movimientos', Icon: IconMovements },
   { to: '/categorias', label: 'Categorías', Icon: IconCategories },
+  { to: '/plantillas', label: 'Plantillas', Icon: IconTemplates },
+  { to: '/centro-financiero', label: 'Centro financiero', Icon: IconHealth },
+  { to: '/analisis', label: 'Análisis', Icon: IconAnalysis },
+  { to: '/informes', label: 'Informes', Icon: IconReports },
   { to: '/objetivos', label: 'Objetivos', Icon: IconGoals },
   { to: '/planificacion', label: 'Planificación', Icon: IconPlan },
-  { to: '/centro-financiero', label: 'Centro financiero', Icon: IconHealth },
+  { to: '/calendario', label: 'Calendario', Icon: IconCalendar },
+  { to: '/recordatorios', label: 'Recordatorios', Icon: IconBell },
   { to: '/ajustes', label: 'Ajustes', Icon: IconSettings },
 ]
 

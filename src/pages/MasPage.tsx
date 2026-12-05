@@ -24,22 +24,22 @@ const links: {
   subtitle: string
   Icon: ComponentType<IconProps>
 }[] = [
-  { to: '/plantillas', title: 'Plantillas', subtitle: 'Atajos y reparto % entre cuentas', Icon: IconTemplates },
   { to: '/cuentas', title: 'Cuentas', subtitle: 'Bancarias, efectivo, ahorro…', Icon: IconAccounts },
   { to: '/categorias', title: 'Categorías', subtitle: 'Ingresos y gastos', Icon: IconCategories },
+  { to: '/plantillas', title: 'Plantillas', subtitle: 'Atajos y reparto % entre cuentas', Icon: IconTemplates },
+  { to: '/centro-financiero', title: 'Centro financiero', subtitle: 'Salud y previsión', Icon: IconHealth },
+  { to: '/informes', title: 'Informes', subtitle: 'Descargar PDF y Excel (.xlsx)', Icon: IconReports },
+  { to: '/objetivos', title: 'Objetivos', subtitle: 'Metas de ahorro', Icon: IconGoals },
+  { to: '/planificacion', title: 'Planificación', subtitle: 'Límites, recurrentes, deudas e importar', Icon: IconPlan },
   {
     to: '/movimientos?transferencia=1',
     title: 'Transferencias',
     subtitle: 'Mover dinero entre cuentas',
     Icon: IconTransfer,
   },
-  { to: '/objetivos', title: 'Objetivos', subtitle: 'Metas de ahorro', Icon: IconGoals },
-  { to: '/planificacion', title: 'Planificación', subtitle: 'Límites, recurrentes, deudas e importar', Icon: IconPlan },
   { to: '/planificacion?tab=importar', title: 'Importar extracto', subtitle: 'CSV o Excel del banco → movimientos', Icon: IconReports },
   { to: '/calendario', title: 'Calendario', subtitle: 'Vencimientos y agenda', Icon: IconCalendar },
   { to: '/recordatorios', title: 'Recordatorios', subtitle: 'Avisos y notificaciones', Icon: IconBell },
-  { to: '/informes', title: 'Informes', subtitle: 'Descargar PDF y Excel (.xlsx)', Icon: IconReports },
-  { to: '/centro-financiero', title: 'Centro financiero', subtitle: 'Salud y previsión', Icon: IconHealth },
   { to: '/ajustes', title: 'Ajustes', subtitle: 'Perfil, privacidad y PWA', Icon: IconSettings },
   { to: '/privacidad', title: 'Privacidad', subtitle: 'Cómo tratamos tus datos', Icon: IconPrivacy },
 ]
