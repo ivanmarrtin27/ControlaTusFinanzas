@@ -1899,6 +1899,12 @@ button.chip:active {
   max-width: 100%;
 }
 
+/* Shared body wrapper: Gasto/Ingreso ↔ Transferir swap inside one Sheet (no remount flash) */
+.sheet-mode-body {
+  min-width: 0;
+  max-width: 100%;
+}
+
 /* Keep Guardar/Cancelar visible while scrolling long sheet forms */
 .sheet-body .form-actions {
   position: sticky;

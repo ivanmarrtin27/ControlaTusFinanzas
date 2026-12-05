@@ -241,17 +241,44 @@ export function MovimientosPage() {
     return items
   }, [filteredTx, filteredTransfers, typeFilter])
 
+  function closeMoneySheet() {
+    setSheetMode(null)
+    setEditingTx(null)
+    setEditingTransfer(null)
+    setTransferPrefill(null)
+    setAppliedTemplate(null)
+    setTxBusy(false)
+    setTransferBusy(false)
+  }
+
+  // Keep focus/scroll inside the shared sheet when swapping form bodies (no remount flash).
+  useEffect(() => {
+    if (!sheetMode) return
+    const panel = document.querySelector('.sheet-panel')
+    const body = document.querySelector('.sheet-body')
+    if (body instanceof HTMLElement) body.scrollTop = 0
+    if (panel instanceof HTMLElement && !panel.contains(document.activeElement)) {
+      panel.focus()
+    }
+  }, [sheetMode])
+
   function openNewTransaction(type: TransactionType = 'expense') {
     setPrefill({ type })
     setFormType(type)
     setAppliedTemplate(null)
     setEditingTx(null)
+    setEditingTransfer(null)
+    setTransferPrefill(null)
+    setTransferBusy(false)
     setFormKey((k) => k + 1)
     setSheetMode('transaction')
   }
 
   function openNewTransfer() {
     setEditingTransfer(null)
+    setEditingTx(null)
+    setAppliedTemplate(null)
+    setTxBusy(false)
     setTransferPrefill(null)
     setTransferFormKey((k) => k + 1)
     setSheetMode('transfer')
@@ -259,6 +286,8 @@ export function MovimientosPage() {
 
   function openEditTransaction(tx: Transaction) {
     setEditingTx(tx)
+    setEditingTransfer(null)
+    setTransferPrefill(null)
     setFormType(tx.type)
     setAppliedTemplate(null)
     setFormKey((k) => k + 1)
@@ -267,6 +296,8 @@ export function MovimientosPage() {
 
   function openEditTransfer(tr: Transfer) {
     setEditingTransfer(tr)
+    setEditingTx(null)
+    setAppliedTemplate(null)
     setTransferPrefill(null)
     setTransferFormKey((k) => k + 1)
     setSheetMode('transfer')
@@ -343,8 +374,7 @@ export function MovimientosPage() {
       }
     }
 
-    setSheetMode(null)
-    setEditingTx(null)
+    closeMoneySheet()
     const multi = Boolean(distribution && distribution.length > 1)
     toast.success(
       wasEdit
@@ -371,9 +401,7 @@ export function MovimientosPage() {
     } else {
       await createTransfer({ ...values, user_id: money.userId })
     }
-    setSheetMode(null)
-    setEditingTransfer(null)
-    setTransferPrefill(null)
+    closeMoneySheet()
     toast.success(wasEdit ? 'Transferencia actualizada' : 'Transferencia guardada')
     await money.refresh()
   }
@@ -391,8 +419,7 @@ export function MovimientosPage() {
           /* ignore */
         }
       }
-      setSheetMode(null)
-      setEditingTx(null)
+      closeMoneySheet()
       toast.success('Movimiento eliminado')
       await money.refresh()
     } catch (err) {
@@ -405,8 +432,7 @@ export function MovimientosPage() {
     if (!window.confirm('¿Eliminar esta transferencia?')) return
     try {
       await deleteTransfer(editingTransfer.id)
-      setSheetMode(null)
-      setEditingTransfer(null)
+      closeMoneySheet()
       toast.success('Transferencia eliminada')
       await money.refresh()
     } catch (err) {
@@ -649,173 +675,156 @@ export function MovimientosPage() {
         )}
       </div>
 
+      {/*
+        One sheet shell for ingreso/gasto/transfer. Swapping TransactionForm ↔
+        TransferForm must NOT remount the panel (that caused the Transferir chip flash).
+      */}
       <Sheet
-        open={sheetMode === 'transaction'}
+        open={sheetMode !== null}
         title={
-          editingTx
-            ? 'Editar movimiento'
-            : formType === 'income'
-              ? 'Nuevo ingreso'
-              : 'Nuevo gasto'
+          sheetMode === 'transfer'
+            ? editingTransfer
+              ? 'Editar transferencia'
+              : 'Nueva transferencia'
+            : editingTx
+              ? 'Editar movimiento'
+              : formType === 'income'
+                ? 'Nuevo ingreso'
+                : 'Nuevo gasto'
         }
         // Create ingreso/gasto: TransactionForm autofocuses amount. Edit: no keyboard.
         initialFocus="panel"
-        onClose={() => {
-          setSheetMode(null)
-          setEditingTx(null)
-          setTxBusy(false)
-        }}
+        onClose={closeMoneySheet}
         footer={
-          <div className="form-actions">
-            {editingTx ? (
+          sheetMode === 'transfer' ? (
+            <div className="form-actions">
+              {editingTransfer ? (
+                <Button
+                  variant="destructive"
+                  type="button"
+                  disabled={transferBusy}
+                  onClick={() => void handleDeleteTransfer()}
+                >
+                  Eliminar
+                </Button>
+              ) : null}
               <Button
-                variant="destructive"
                 type="button"
-                disabled={txBusy}
-                onClick={() => void handleDeleteTx()}
+                variant="secondary"
+                disabled={transferBusy}
+                onClick={closeMoneySheet}
               >
-                Eliminar
+                Cancelar
               </Button>
-            ) : null}
-            <Button
-              type="button"
-              variant="secondary"
-              disabled={txBusy}
-              onClick={() => {
-                setSheetMode(null)
-                setEditingTx(null)
-                setTxBusy(false)
-              }}
-            >
-              Cancelar
-            </Button>
-            <Button
-              type="submit"
-              form={TX_FORM_ID}
-              variant={formType === 'income' ? 'income' : 'expense'}
-              disabled={txBusy || money.activeAccounts.length === 0}
-            >
-              {txBusy
-                ? 'Guardando…'
-                : editingTx
+              <Button
+                type="submit"
+                form={TRANSFER_FORM_ID}
+                disabled={transferBusy || money.activeAccounts.length < 2}
+              >
+                {transferBusy
+                  ? 'Guardando…'
+                  : editingTransfer
+                    ? 'Guardar cambios'
+                    : 'Transferir'}
+              </Button>
+            </div>
+          ) : (
+            <div className="form-actions">
+              {editingTx ? (
+                <Button
+                  variant="destructive"
+                  type="button"
+                  disabled={txBusy}
+                  onClick={() => void handleDeleteTx()}
+                >
+                  Eliminar
+                </Button>
+              ) : null}
+              <Button
+                type="button"
+                variant="secondary"
+                disabled={txBusy}
+                onClick={closeMoneySheet}
+              >
+                Cancelar
+              </Button>
+              <Button
+                type="submit"
+                form={TX_FORM_ID}
+                variant={formType === 'income' ? 'income' : 'expense'}
+                disabled={txBusy || money.activeAccounts.length === 0}
+              >
+                {txBusy
+                  ? 'Guardando…'
+                  : editingTx
+                    ? 'Guardar cambios'
+                    : formType === 'income'
+                      ? 'Crear ingreso'
+                      : 'Crear gasto'}
+              </Button>
+            </div>
+          )
+        }
+      >
+        <div className="sheet-mode-body">
+          {sheetMode === 'transfer' ? (
+            <TransferForm
+              key={editingTransfer?.id ?? `new-transfer-${transferFormKey}`}
+              formId={TRANSFER_FORM_ID}
+              showActions={false}
+              onBusyChange={setTransferBusy}
+              onRequestTransaction={
+                editingTransfer
+                  ? undefined
+                  : (type) => {
+                      setTransferBusy(false)
+                      setEditingTransfer(null)
+                      setTransferPrefill(null)
+                      openNewTransaction(type)
+                    }
+              }
+              currency={currency}
+              accounts={money.accounts}
+              initial={editingTransfer ?? transferPrefill ?? undefined}
+              submitLabel={editingTransfer ? 'Guardar cambios' : 'Transferir'}
+              onSubmit={handleSaveTransfer}
+              onCancel={closeMoneySheet}
+            />
+          ) : (
+            <TransactionForm
+              key={editingTx?.id ?? `new-${formKey}`}
+              formId={TX_FORM_ID}
+              showActions={false}
+              onBusyChange={setTxBusy}
+              onTypeChange={setFormType}
+              onRequestTransfer={
+                editingTx
+                  ? undefined
+                  : () => {
+                      setTxBusy(false)
+                      setEditingTx(null)
+                      setAppliedTemplate(null)
+                      openNewTransfer()
+                    }
+              }
+              currency={currency}
+              accounts={money.accounts}
+              categories={money.categories}
+              templates={templates}
+              initialTemplate={editingTx ? null : appliedTemplate}
+              initial={formInitial}
+              submitLabel={
+                editingTx
                   ? 'Guardar cambios'
                   : formType === 'income'
                     ? 'Crear ingreso'
-                    : 'Crear gasto'}
-            </Button>
-          </div>
-        }
-      >
-        <TransactionForm
-          key={editingTx?.id ?? `new-${formKey}`}
-          formId={TX_FORM_ID}
-          showActions={false}
-          onBusyChange={setTxBusy}
-          onTypeChange={setFormType}
-          onRequestTransfer={
-            editingTx
-              ? undefined
-              : () => {
-                  setTxBusy(false)
-                  setEditingTx(null)
-                  setAppliedTemplate(null)
-                  openNewTransfer()
-                }
-          }
-          currency={currency}
-          accounts={money.accounts}
-          categories={money.categories}
-          templates={templates}
-          initialTemplate={editingTx ? null : appliedTemplate}
-          initial={formInitial}
-          submitLabel={
-            editingTx
-              ? 'Guardar cambios'
-              : formType === 'income'
-                ? 'Crear ingreso'
-                : 'Crear gasto'
-          }
-          onSubmit={handleSaveTransaction}
-          onCancel={() => {
-            setSheetMode(null)
-            setEditingTx(null)
-            setTxBusy(false)
-          }}
-        />
-      </Sheet>
-
-      <Sheet
-        open={sheetMode === 'transfer'}
-        title={editingTransfer ? 'Editar transferencia' : 'Nueva transferencia'}
-        initialFocus="panel"
-        onClose={() => {
-          setSheetMode(null)
-          setEditingTransfer(null)
-          setTransferPrefill(null)
-          setTransferBusy(false)
-        }}
-        footer={
-          <div className="form-actions">
-            {editingTransfer ? (
-              <Button
-                variant="destructive"
-                type="button"
-                disabled={transferBusy}
-                onClick={() => void handleDeleteTransfer()}
-              >
-                Eliminar
-              </Button>
-            ) : null}
-            <Button
-              type="button"
-              variant="secondary"
-              disabled={transferBusy}
-              onClick={() => {
-                setSheetMode(null)
-                setEditingTransfer(null)
-                setTransferPrefill(null)
-                setTransferBusy(false)
-              }}
-            >
-              Cancelar
-            </Button>
-            <Button
-              type="submit"
-              form={TRANSFER_FORM_ID}
-              disabled={transferBusy || money.activeAccounts.length < 2}
-            >
-              {transferBusy ? 'Guardando…' : editingTransfer ? 'Guardar cambios' : 'Transferir'}
-            </Button>
-          </div>
-        }
-      >
-        <TransferForm
-          key={editingTransfer?.id ?? `new-transfer-${transferFormKey}`}
-          formId={TRANSFER_FORM_ID}
-          showActions={false}
-          onBusyChange={setTransferBusy}
-          onRequestTransaction={
-            editingTransfer
-              ? undefined
-              : (type) => {
-                  setTransferBusy(false)
-                  setEditingTransfer(null)
-                  setTransferPrefill(null)
-                  openNewTransaction(type)
-                }
-          }
-          currency={currency}
-          accounts={money.accounts}
-          initial={editingTransfer ?? transferPrefill ?? undefined}
-          submitLabel={editingTransfer ? 'Guardar cambios' : 'Transferir'}
-          onSubmit={handleSaveTransfer}
-          onCancel={() => {
-            setSheetMode(null)
-            setEditingTransfer(null)
-            setTransferPrefill(null)
-            setTransferBusy(false)
-          }}
-        />
+                    : 'Crear gasto'
+              }
+              onSubmit={handleSaveTransaction}
+              onCancel={closeMoneySheet}
+            />
+          )}
+        </div>
       </Sheet>
     </main>
   )
