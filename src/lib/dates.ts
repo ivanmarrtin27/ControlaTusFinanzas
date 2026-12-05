@@ -34,3 +34,19 @@ export function formatShortDate(iso: string, locale = 'es-ES'): string {
     return iso.slice(0, 10)
   }
 }
+
+/** Etiqueta legible para un valor `YYYY-MM-DD` de input date (hora local). */
+export function formatDateInputDisplay(dateInput: string, locale = 'es-ES'): string {
+  if (!dateInput) return ''
+  const [y, m, d] = dateInput.split('-').map(Number)
+  if (!y || !m || !d) return dateInput
+  try {
+    return new Intl.DateTimeFormat(locale, {
+      day: 'numeric',
+      month: 'short',
+      year: 'numeric',
+    }).format(new Date(y, m - 1, d, 12, 0, 0, 0))
+  } catch {
+    return dateInput
+  }
+}

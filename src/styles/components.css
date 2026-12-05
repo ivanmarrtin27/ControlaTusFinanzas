@@ -205,58 +205,115 @@
   border-color: var(--danger);
 }
 
-/* Native date fields — iOS/WebKit: contain width, keep tap height ~44–48px (not elongated bars) */
-.input-date,
-.input[type='date'] {
-  -webkit-appearance: none;
-  appearance: none;
+/*
+ * Custom date control (DateInput): face + transparent native overlay.
+ * Native input[type=date] styling alone fails on iOS Safari (stretched
+ * ::-webkit-date-and-time-value, oversized calendar chrome).
+ */
+.date-input {
+  position: relative;
   display: block;
   width: 100%;
   max-width: 100%;
   min-width: 0;
-  box-sizing: border-box;
   height: var(--tap-min);
   min-height: var(--tap-min);
-  max-height: 3rem;
-  padding-block: 0;
-  padding-inline: 0.75rem;
-  line-height: 1.25;
-  font-size: 1rem;
+  max-height: var(--tap-min);
+}
+
+.date-input--compact {
+  max-width: 15.5rem;
+  margin-inline: auto;
+}
+
+.date-input-face {
+  pointer-events: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  box-sizing: border-box;
+  width: 100%;
+  height: 100%;
+  padding: 0 0.75rem;
+  background: var(--surface-elevated);
+  border: 1px solid transparent;
   border-radius: var(--radius);
+  color: var(--text);
+  font-size: 1rem;
+  line-height: 1.2;
+}
+
+.date-input-face.is-empty {
+  color: var(--text-muted);
+}
+
+.date-input-face.is-invalid {
+  border-color: var(--danger);
+}
+
+.date-input-face.is-disabled {
+  opacity: 0.55;
+}
+
+.date-input-value {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  text-align: left;
+}
+
+.date-input--compact .date-input-value {
+  text-align: center;
+}
+
+.date-input .date-input-icon {
+  flex: 0 0 auto;
+  width: 1.15rem;
+  height: 1.15rem;
+  opacity: 0.72;
+}
+
+.date-input-native {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  box-sizing: border-box;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius);
+  opacity: 0.011;
+  cursor: pointer;
+  -webkit-appearance: none;
+  appearance: none;
+  background: transparent;
+  color: transparent;
+  font-size: 1rem; /* avoid iOS focus zoom */
   color-scheme: dark;
 }
 
-.input-date::-webkit-date-and-time-value,
-.input[type='date']::-webkit-date-and-time-value {
-  text-align: left;
-  min-width: 0;
-  /* Never stretch the inner value to 100% — that elongates “elegir una fecha” on iOS */
-  width: auto;
-  margin: 0;
-  min-height: 0;
-  line-height: 1.25;
+.date-input-native:disabled {
+  cursor: not-allowed;
 }
 
-.input-date::-webkit-datetime-edit,
-.input[type='date']::-webkit-datetime-edit {
-  padding: 0;
-  min-width: 0;
-  display: inline-flex;
-  align-items: center;
+.date-input:focus-within .date-input-face {
+  border-color: var(--text);
+}
+
+/* Expand the invisible calendar hit target across the whole control */
+.date-input-native::-webkit-calendar-picker-indicator {
+  position: absolute;
+  inset: 0;
+  width: 100%;
   height: 100%;
-  line-height: 1.25;
-}
-
-.input-date::-webkit-datetime-edit-fields-wrapper,
-.input[type='date']::-webkit-datetime-edit-fields-wrapper {
-  padding: 0;
-}
-
-.input-date::-webkit-calendar-picker-indicator,
-.input[type='date']::-webkit-calendar-picker-indicator {
   margin: 0;
-  padding: 0.2rem;
-  opacity: 0.7;
+  padding: 0;
+  opacity: 0;
   cursor: pointer;
 }
 
@@ -266,70 +323,30 @@
   min-width: 0;
 }
 
+/* Hoy / Ayer: compact pills — never half-sheet stretched bars */
 .date-quick-chips {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 0.5rem;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-start;
+  gap: 0.45rem;
   width: 100%;
   max-width: 100%;
   min-width: 0;
 }
 
 .date-quick-chips .chip {
-  width: 100%;
-  min-width: 0;
+  flex: 0 0 auto;
+  width: auto;
+  min-width: 4.75rem;
   height: var(--tap-min);
   min-height: var(--tap-min);
-  max-height: 3rem;
+  max-height: var(--tap-min);
   padding-block: 0;
-  padding-inline: 0.5rem;
+  padding-inline: 1rem;
   justify-content: center;
   align-items: center;
   line-height: 1.2;
   box-sizing: border-box;
-}
-
-@media (max-width: 480px) {
-  .input-date,
-  .input[type='date'] {
-    height: 2.75rem;
-    min-height: 2.75rem;
-    max-height: 2.75rem;
-    padding-inline: 0.65rem;
-    font-size: 1rem; /* avoid iOS zoom + oversized date glyphs */
-    text-align: center;
-  }
-
-  .input-date::-webkit-date-and-time-value,
-  .input[type='date']::-webkit-date-and-time-value {
-    text-align: center;
-    width: auto !important;
-    min-height: 0;
-  }
-
-  .input-date::-webkit-datetime-edit,
-  .input[type='date']::-webkit-datetime-edit {
-    width: 100%;
-    justify-content: center;
-  }
-
-  /* Hoy / Ayer: compact pills — not half-sheet stretched bars */
-  .date-quick-chips {
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: flex-start;
-    gap: 0.45rem;
-  }
-
-  .date-quick-chips .chip {
-    flex: 0 0 auto;
-    width: auto;
-    min-width: 5.25rem;
-    height: 2.75rem;
-    min-height: 2.75rem;
-    max-height: 2.75rem;
-    padding-inline: 1rem;
-  }
 }
 
 .select {
@@ -1283,7 +1300,7 @@ button.chip:active {
   transform: none;
 }
 
-/* Custom period: center native date pickers (“elegir una fecha”) */
+/* Custom period: compact centered date controls */
 .period-custom-range {
   display: grid;
   gap: 0.75rem;
@@ -1305,30 +1322,24 @@ button.chip:active {
   text-align: center;
 }
 
-.period-custom-range .input[type='date'],
-.period-custom-range .input-date {
-  width: 100%;
-  max-width: 100%;
-  text-align: center;
+.period-custom-range .date-input {
+  max-width: 15.5rem;
+  margin-inline: auto;
 }
 
-.period-custom-range .input[type='date']::-webkit-date-and-time-value,
-.period-custom-range .input-date::-webkit-date-and-time-value {
+.period-custom-range .date-input-value {
   text-align: center;
-  /* auto — full-width inner value stretches into a tall bar on iPhone */
-  width: auto;
-}
-
-.period-custom-range .input[type='date']::-webkit-datetime-edit,
-.period-custom-range .input-date::-webkit-datetime-edit {
-  width: 100%;
-  justify-content: center;
 }
 
 @media (min-width: 480px) {
   .period-custom-range {
     grid-template-columns: repeat(2, minmax(0, 1fr));
     justify-items: stretch;
+  }
+
+  .period-custom-range .date-input {
+    max-width: 100%;
+    margin-inline: 0;
   }
 }
 

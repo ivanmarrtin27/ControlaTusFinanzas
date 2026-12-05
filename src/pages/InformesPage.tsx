@@ -185,14 +185,14 @@ export function InformesPage() {
                   <Input
                     label="Desde"
                     type="date"
-                    className="input-date"
+                    dateCompact
                     value={customFrom}
                     onChange={(e) => setCustomFrom(e.target.value)}
                   />
                   <Input
                     label="Hasta"
                     type="date"
-                    className="input-date"
+                    dateCompact
                     value={customTo}
                     onChange={(e) => setCustomTo(e.target.value)}
                   />

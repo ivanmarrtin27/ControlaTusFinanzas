@@ -1,9 +1,10 @@
 import { useId, type InputHTMLAttributes } from 'react'
+import { DateInput } from '@/components/ui/DateInput'
 import { shiftDateInput, toDateInputValue } from '@/lib/dates'
 
 type DateFieldProps = Omit<
   InputHTMLAttributes<HTMLInputElement>,
-  'type' | 'value' | 'onChange' | 'id'
+  'type' | 'value' | 'onChange' | 'id' | 'size'
 > & {
   label: string
   value: string
@@ -55,13 +56,12 @@ export function DateField({
           )
         })}
       </div>
-      <input
+      <DateInput
         id={inputId}
         name={name}
-        type="date"
-        className={`input input-date ${className}`.trim()}
+        className={className}
         value={value}
-        onChange={(e) => onChange(e.target.value)}
+        onChange={onChange}
         aria-invalid={error ? 'true' : undefined}
         aria-describedby={error ? `${inputId}-error` : hint ? `${inputId}-hint` : undefined}
         {...rest}
