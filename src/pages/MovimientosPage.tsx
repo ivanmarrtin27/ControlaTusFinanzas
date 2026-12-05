@@ -712,6 +712,16 @@ export function MovimientosPage() {
           showActions={false}
           onBusyChange={setTxBusy}
           onTypeChange={setFormType}
+          onRequestTransfer={
+            editingTx
+              ? undefined
+              : () => {
+                  setTxBusy(false)
+                  setEditingTx(null)
+                  setAppliedTemplate(null)
+                  openNewTransfer()
+                }
+          }
           currency={currency}
           accounts={money.accounts}
           categories={money.categories}
@@ -784,6 +794,16 @@ export function MovimientosPage() {
           formId={TRANSFER_FORM_ID}
           showActions={false}
           onBusyChange={setTransferBusy}
+          onRequestTransaction={
+            editingTransfer
+              ? undefined
+              : (type) => {
+                  setTransferBusy(false)
+                  setEditingTransfer(null)
+                  setTransferPrefill(null)
+                  openNewTransaction(type)
+                }
+          }
           currency={currency}
           accounts={money.accounts}
           initial={editingTransfer ?? transferPrefill ?? undefined}

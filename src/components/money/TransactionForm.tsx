@@ -67,6 +67,8 @@ interface TransactionFormProps {
   showActions?: boolean
   onBusyChange?: (busy: boolean) => void
   onTypeChange?: (type: TransactionType) => void
+  /** Switch Añadir sheet to transfer mode (create only). */
+  onRequestTransfer?: () => void
   currency?: string
 }
 
@@ -107,6 +109,7 @@ export function TransactionForm({
   showActions = true,
   onBusyChange,
   onTypeChange,
+  onRequestTransfer,
   currency = 'EUR',
 }: TransactionFormProps) {
   const [values, setValues] = useState(() => buildInitial(accounts, categories, initial))
@@ -343,6 +346,15 @@ export function TransactionForm({
           >
             Ingreso
           </button>
+          {onRequestTransfer && !isEdit ? (
+            <button
+              type="button"
+              className="chip chip-transfer"
+              onClick={onRequestTransfer}
+            >
+              Transferir
+            </button>
+          ) : null}
         </div>
       ) : null}
 

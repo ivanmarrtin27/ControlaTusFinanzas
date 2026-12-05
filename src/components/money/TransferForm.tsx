@@ -6,7 +6,7 @@ import { Select } from '@/components/ui/Select'
 import { numberToAmountInput, parseUserAmount } from '@/lib/currency'
 import { dateInputToIso, toDateInputValue } from '@/lib/dates'
 import { accountOptionLabel } from '@/lib/labels'
-import type { Account, Transfer } from '@/types/database'
+import type { Account, TransactionType, Transfer } from '@/types/database'
 
 interface TransferFormProps {
   accounts: Account[]
@@ -23,6 +23,8 @@ interface TransferFormProps {
   formId?: string
   showActions?: boolean
   onBusyChange?: (busy: boolean) => void
+  /** Switch Añadir sheet back to ingreso/gasto (create only). */
+  onRequestTransaction?: (type: Extract<TransactionType, 'expense' | 'income'>) => void
   currency?: string
 }
 
@@ -35,8 +37,10 @@ export function TransferForm({
   formId,
   showActions = true,
   onBusyChange,
+  onRequestTransaction,
   currency = 'EUR',
 }: TransferFormProps) {
+  const isEdit = Boolean(initial && 'id' in initial && initial.id)
   const active = accounts.filter(
     (a) => a.is_active || a.id === initial?.from_account_id || a.id === initial?.to_account_id,
   )
@@ -139,10 +143,32 @@ export function TransferForm({
   return (
     <form
       id={formId}
-      className="money-form transfer-form"
+      className="money-form transfer-form money-form--transfer"
       onSubmit={(e) => void handleSubmit(e)}
       noValidate
     >
+      {onRequestTransaction && !isEdit ? (
+        <div className="chip-row tx-type-chips" role="group" aria-label="Tipo de movimiento">
+          <button
+            type="button"
+            className="chip chip-expense"
+            onClick={() => onRequestTransaction('expense')}
+          >
+            Gasto
+          </button>
+          <button
+            type="button"
+            className="chip chip-income"
+            onClick={() => onRequestTransaction('income')}
+          >
+            Ingreso
+          </button>
+          <button type="button" className="chip chip-transfer chip-active" aria-current="true">
+            Transferir
+          </button>
+        </div>
+      ) : null}
+
       <div className="transfer-route" role="group" aria-label="Cuentas de la transferencia">
         <Select
           label="Desde"
