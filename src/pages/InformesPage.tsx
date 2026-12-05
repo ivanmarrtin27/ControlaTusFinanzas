@@ -198,32 +198,35 @@ export function InformesPage() {
               ) : null}
             </Card>
 
-            <div className="summary-grid">
-              <Card>
-                <p className="label muted" style={{ fontSize: '0.7rem' }}>
-                  Ingresos
-                </p>
-                <p className="amount amount-income" style={{ margin: 0 }}>
+            <div className="summary-grid informes-summary">
+              <Card className="informe-stat informe-stat--income">
+                <p className="informe-stat-label">Ingresos</p>
+                <p className="amount amount-income informe-stat-value">
                   {formatMoney(summary.income, currency)}
                 </p>
               </Card>
-              <Card>
-                <p className="label muted" style={{ fontSize: '0.7rem' }}>
-                  Gastos
-                </p>
-                <p className="amount amount-expense" style={{ margin: 0 }}>
+              <Card className="informe-stat informe-stat--expense">
+                <p className="informe-stat-label">Gastos</p>
+                <p className="amount amount-expense informe-stat-value">
                   {formatMoney(summary.expense, currency)}
                 </p>
               </Card>
-              <Card elevated className="summary-span">
-                <p className="label muted" style={{ fontSize: '0.7rem' }}>
-                  Balance · {summary.count} movimientos
-                </p>
+              <Card
+                elevated
+                className={`summary-span informe-stat informe-stat--balance${
+                  summary.balance >= 0 ? ' is-positive' : ' is-negative'
+                }`}
+              >
+                <p className="informe-stat-label">Balance</p>
                 <p
-                  className={`amount${summary.balance >= 0 ? ' amount-income' : ' amount-expense'}`}
-                  style={{ margin: 0 }}
+                  className={`amount informe-stat-value${
+                    summary.balance >= 0 ? ' amount-income' : ' amount-expense'
+                  }`}
                 >
                   {formatMoney(summary.balance, currency)}
+                </p>
+                <p className="informe-stat-meta muted">
+                  {summary.count} movimiento{summary.count === 1 ? '' : 's'}
                 </p>
               </Card>
             </div>
