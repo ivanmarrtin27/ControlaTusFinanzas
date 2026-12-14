@@ -1276,6 +1276,49 @@ button.chip:active {
   white-space: nowrap;
 }
 
+/* Análisis — calm enter: no stacked translateY / stagger under sticky chrome */
+.page-analisis .card,
+.page-analisis .summary-grid > *,
+.page-analisis .cat-bars > *,
+.page-analisis .money-list > *,
+.page-analisis .empty-state {
+  animation: none;
+}
+
+.page-analisis .vs-bar-income,
+.page-analisis .vs-bar-expense,
+.page-analisis .cat-bar-fill {
+  animation: none;
+  transition: none;
+}
+
+.page-analisis .period-chips {
+  min-height: var(--tap-min);
+}
+
+.page-analisis .analisis-metric {
+  min-height: 5.5rem;
+}
+
+.page-analisis .analisis-delta {
+  margin: 0.35rem 0 0;
+  font-size: 0.75rem;
+  min-height: 1.125rem;
+  line-height: 1.125rem;
+}
+
+.page-analisis .analisis-balance {
+  min-height: 7.25rem;
+}
+
+.page-analisis .analisis-compare {
+  min-height: 6.5rem;
+}
+
+.page-analisis .analisis-cats-body {
+  min-height: 7.5rem;
+}
+
 /* Análisis / Informes — 3 period chips fit without horizontal swipe */
 .period-chips {
   display: grid;

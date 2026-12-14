@@ -85,7 +85,7 @@ export function AnalisisPage() {
   const totalExpenseShare = current.expense
 
   return (
-    <main className="page">
+    <main className="page page-analisis">
       <header className="page-header page-header-row">
         <div>
           <h1>Análisis</h1>
@@ -99,7 +99,7 @@ export function AnalisisPage() {
       <div className="stack-md">
         <ConfigBanner configured={money.configured} error={money.error} />
 
-        <Card>
+        <Card className="analisis-period-card">
           <p className="label muted" style={{ fontSize: '0.75rem', marginBottom: '0.65rem' }}>
             Periodo
           </p>
@@ -109,10 +109,7 @@ export function AnalisisPage() {
                 key={item.id}
                 type="button"
                 className={`chip${preset === item.id ? ' chip-active' : ''}`}
-                onClick={() => {
-                  setPreset(item.id)
-                  window.scrollTo(0, 0)
-                }}
+                onClick={() => setPreset(item.id)}
               >
                 {item.label}
               </button>
@@ -141,43 +138,49 @@ export function AnalisisPage() {
           ) : null}
         </Card>
 
-        <div key={preset} className="subsection-enter stack-md">
+        <div className="stack-md analisis-body">
         <div className="summary-grid">
-          <Card>
+          <Card className="analisis-metric">
             <p className="label muted" style={{ fontSize: '0.7rem', marginBottom: '0.35rem' }}>
               Ingresos
             </p>
             <p className="amount amount-income" style={{ margin: 0 }}>
               {formatMoney(current.income, currency)}
             </p>
-            {previous.count > 0 ? (
-              <p
-                className={deltaToneClass(incomeDelta.direction, 'wealth')}
-                style={{ fontSize: '0.75rem', marginTop: '0.35rem' }}
-              >
-                {formatDeltaArrow(incomeDelta.direction)} {deltaVerb(incomeDelta.direction)}{' '}
-                {formatDeltaPercent(incomeChange)} vs ant.
-              </p>
-            ) : null}
+            <p
+              className={`analisis-delta${previous.count > 0 ? ` ${deltaToneClass(incomeDelta.direction, 'wealth')}` : ' muted'}`}
+            >
+              {previous.count > 0 ? (
+                <>
+                  {formatDeltaArrow(incomeDelta.direction)} {deltaVerb(incomeDelta.direction)}{' '}
+                  {formatDeltaPercent(incomeChange)} vs ant.
+                </>
+              ) : (
+                '\u00a0'
+              )}
+            </p>
           </Card>
-          <Card>
+          <Card className="analisis-metric">
             <p className="label muted" style={{ fontSize: '0.7rem', marginBottom: '0.35rem' }}>
               Gastos
             </p>
             <p className="amount amount-expense" style={{ margin: 0 }}>
               {formatMoney(current.expense, currency)}
             </p>
-            {previous.count > 0 ? (
-              <p
-                className={deltaToneClass(expenseDelta.direction, 'cost')}
-                style={{ fontSize: '0.75rem', marginTop: '0.35rem' }}
-              >
-                {formatDeltaArrow(expenseDelta.direction)} {deltaVerb(expenseDelta.direction)}{' '}
-                {formatDeltaPercent(expenseChange)} vs ant.
-              </p>
-            ) : null}
+            <p
+              className={`analisis-delta${previous.count > 0 ? ` ${deltaToneClass(expenseDelta.direction, 'cost')}` : ' muted'}`}
+            >
+              {previous.count > 0 ? (
+                <>
+                  {formatDeltaArrow(expenseDelta.direction)} {deltaVerb(expenseDelta.direction)}{' '}
+                  {formatDeltaPercent(expenseChange)} vs ant.
+                </>
+              ) : (
+                '\u00a0'
+              )}
+            </p>
           </Card>
-          <Card elevated className="summary-span">
+          <Card elevated className="summary-span analisis-balance">
             <p className="label muted" style={{ fontSize: '0.7rem', marginBottom: '0.35rem' }}>
               Balance del periodo
             </p>
@@ -201,7 +204,7 @@ export function AnalisisPage() {
                 }}
               />
             </div>
-            <p className="muted" style={{ fontSize: '0.75rem', marginTop: '0.5rem' }}>
+            <p className="muted analisis-count" style={{ fontSize: '0.75rem', marginTop: '0.5rem' }}>
               {current.count === 0
                 ? 'Sin movimientos en este periodo.'
                 : `${current.count} movimiento${current.count === 1 ? '' : 's'}`}
@@ -209,7 +212,7 @@ export function AnalisisPage() {
           </Card>
         </div>
 
-        <Card>
+        <Card className="analisis-compare">
           <h2 style={{ fontSize: '1rem', margin: 0 }}>Comparativa</h2>
           <p style={{ marginTop: '0.65rem', fontSize: '0.9rem', lineHeight: 1.45 }}>
             {insight.text}
@@ -243,7 +246,7 @@ export function AnalisisPage() {
           ) : null}
         </Card>
 
-        <Card>
+        <Card className="analisis-cats">
           <div className="section-head">
             <h2 style={{ fontSize: '1rem', margin: 0 }}>Gastos por categoría</h2>
             <Link to="/categorias" className="text-link">
@@ -251,47 +254,49 @@ export function AnalisisPage() {
             </Link>
           </div>
 
-          {money.loading ? (
-            <p className="muted" style={{ marginTop: '0.75rem' }}>
-              Cargando…
-            </p>
-          ) : categories.length === 0 ? (
-            <div style={{ marginTop: '0.75rem' }}>
-              <EmptyState
-                title="Sin gastos en el periodo"
-                description="Cuando registres gastos, verás el desglose aquí."
-              />
-            </div>
-          ) : (
-            <div className="cat-bars" style={{ marginTop: '0.85rem' }}>
-              {categories.map((row) => {
-                const share =
-                  totalExpenseShare > 0 ? row.amount / totalExpenseShare : 0
-                return (
-                  <div key={row.categoryId ?? 'none'} className="cat-bar-row">
-                    <div className="cat-bar-meta">
-                      <span className="money-dot" style={{ background: row.color }} />
-                      <strong>{row.name}</strong>
-                      <span className="amount">{formatMoney(row.amount, currency)}</span>
+          <div className="analisis-cats-body">
+            {money.loading ? (
+              <p className="muted" style={{ marginTop: '0.75rem' }}>
+                Cargando…
+              </p>
+            ) : categories.length === 0 ? (
+              <div style={{ marginTop: '0.75rem' }}>
+                <EmptyState
+                  title="Sin gastos en el periodo"
+                  description="Cuando registres gastos, verás el desglose aquí."
+                />
+              </div>
+            ) : (
+              <div className="cat-bars" style={{ marginTop: '0.85rem' }}>
+                {categories.map((row) => {
+                  const share =
+                    totalExpenseShare > 0 ? row.amount / totalExpenseShare : 0
+                  return (
+                    <div key={row.categoryId ?? 'none'} className="cat-bar-row">
+                      <div className="cat-bar-meta">
+                        <span className="money-dot" style={{ background: row.color }} />
+                        <strong>{row.name}</strong>
+                        <span className="amount">{formatMoney(row.amount, currency)}</span>
+                      </div>
+                      <div className="cat-bar-track" aria-hidden="true">
+                        <div
+                          className="cat-bar-fill"
+                          style={{
+                            width: `${Math.max(4, Math.round(row.ratio * 100))}%`,
+                            background: row.color,
+                          }}
+                        />
+                      </div>
+                      <p className="muted cat-bar-share">{formatPercent(share)} del gasto</p>
                     </div>
-                    <div className="cat-bar-track" aria-hidden="true">
-                      <div
-                        className="cat-bar-fill"
-                        style={{
-                          width: `${Math.max(4, Math.round(row.ratio * 100))}%`,
-                          background: row.color,
-                        }}
-                      />
-                    </div>
-                    <p className="muted cat-bar-share">{formatPercent(share)} del gasto</p>
-                  </div>
-                )
-              })}
-            </div>
-          )}
+                  )
+                })}
+              </div>
+            )}
+          </div>
         </Card>
 
-        <Card>
+        <Card className="analisis-wealth">
           <div className="section-head">
             <h2 style={{ fontSize: '1rem', margin: 0 }}>Patrimonio</h2>
             <Link to="/cuentas" className="text-link">

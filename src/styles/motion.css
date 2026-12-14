@@ -60,9 +60,10 @@
   }
 }
 
-/* Page route enter — opacity only so fixed sheets aren't trapped by transform */
+/* Page route enter — opacity only so fixed sheets aren't trapped by transform.
+   Keep short: long fades + child fade-ups feel like chrome/layout jumping. */
 .page-transition {
-  animation: gd-fade-in var(--motion-page) var(--ease-out) both;
+  animation: gd-fade-in var(--motion-fast) var(--ease-out) both;
 }
 
 /* Soft enter helpers */
