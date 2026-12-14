@@ -8,6 +8,7 @@ export type ReminderKind =
   | 'recurring'
   | 'calendar'
   | 'inactivity'
+  | 'custom'
 
 export type Reminder = {
   id: string

@@ -4088,10 +4088,11 @@ button.chip:active {
   margin: 0;
   border: none;
   padding: 0;
-  background: rgba(0, 0, 0, 0.45);
+  background: rgba(0, 0, 0, 0.42);
   cursor: pointer;
   opacity: 0;
-  transition: opacity var(--motion-fast) var(--ease-out);
+  transition: opacity 320ms cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: opacity;
 }
 
 .notif-root.is-open .notif-backdrop {
@@ -4112,17 +4113,24 @@ button.chip:active {
   box-shadow: var(--shadow-md);
   outline: none;
   opacity: 0;
-  transform: translateY(-0.4rem) scale(0.98);
+  transform: translate3d(0, -0.55rem, 0) scale(0.985);
   transform-origin: top right;
   transition:
-    opacity var(--motion-fast) var(--ease-out),
-    transform var(--motion-med) var(--ease-out);
+    opacity 280ms cubic-bezier(0.22, 1, 0.36, 1),
+    transform 380ms cubic-bezier(0.22, 1, 0.36, 1);
   overflow: hidden;
+  will-change: opacity, transform;
+  backface-visibility: hidden;
 }
 
 .notif-root.is-open .notif-panel {
   opacity: 1;
-  transform: translateY(0) scale(1);
+  transform: translate3d(0, 0, 0) scale(1);
+}
+
+.notif-root:not(.is-open) .notif-panel {
+  transform: translate3d(0, -0.28rem, 0) scale(0.992);
+  pointer-events: none;
 }
 
 .notif-panel-head {
@@ -4315,11 +4323,77 @@ button.chip:active {
   .notif-backdrop,
   .notif-panel {
     transition: none;
+    will-change: auto;
   }
 
-  .notif-panel {
+  .notif-panel,
+  .notif-root:not(.is-open) .notif-panel {
     transform: none;
   }
+}
+
+/* ——— Recordatorios (personal + sistema) ——— */
+.reminder-form h2 {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: var(--text-h3);
+}
+
+.reminder-form-grid {
+  display: grid;
+  gap: var(--space-sm);
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+@media (max-width: 559px) {
+  .reminder-form-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+.reminder-check {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.55rem;
+  font-size: var(--text-sm);
+  color: var(--text-muted);
+  cursor: pointer;
+}
+
+.reminder-check input {
+  margin-top: 0.2rem;
+  accent-color: var(--accent);
+}
+
+.reminder-filter {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+}
+
+.reminder-row-top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.45rem;
+}
+
+.reminder-status-pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.12rem 0.45rem;
+  border-radius: var(--radius-full);
+  background: var(--surface-high);
+  color: var(--text-muted);
+  font-size: var(--text-xs);
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+}
+
+.reminder-actions {
+  margin-top: 0.5rem;
+  flex-wrap: wrap;
 }
 
 .cal-weekdays {

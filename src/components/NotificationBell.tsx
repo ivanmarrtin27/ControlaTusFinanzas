@@ -10,6 +10,7 @@ import {
 import { createPortal } from 'react-dom'
 import { Link } from 'react-router-dom'
 import { IconBell } from '@/components/layout/icons'
+import { useAuth } from '@/contexts/AuthContext'
 import { usePlanData } from '@/hooks/usePlanData'
 import { lockBodyScroll, unlockBodyScroll } from '@/lib/bodyScrollLock'
 import {
@@ -19,6 +20,11 @@ import {
   showBrowserNotifications,
   type ReminderKind,
 } from '@/lib/reminders'
+import {
+  listDueUserRemindersAsAlerts,
+  readUserReminders,
+  USER_REMINDERS_CHANGED,
+} from '@/lib/userReminders'
 
 const FOCUSABLE =
   'a[href], button:not([disabled]), textarea:not([disabled]), input:not([disabled]), select:not([disabled]), [tabindex]:not([tabindex="-1"])'
@@ -28,17 +34,53 @@ const KIND_LABEL: Record<ReminderKind, string> = {
   recurring: 'Recurrente',
   calendar: 'Agenda',
   inactivity: 'Inactividad',
+  custom: 'Personal',
 }
 
-const CLOSE_MS = 280
+const CLOSE_MS = 420
+
+function computePanelStyle(anchor: HTMLElement): CSSProperties {
+  const rect = anchor.getBoundingClientRect()
+  const narrow = window.matchMedia('(max-width: 719px)').matches
+  const margin = 12
+  const rootStyles = getComputedStyle(document.documentElement)
+  const safeLeft = Number.parseFloat(rootStyles.getPropertyValue('--safe-left')) || 0
+  const safeRight = Number.parseFloat(rootStyles.getPropertyValue('--safe-right')) || 0
+
+  if (narrow) {
+    return {
+      top: 'var(--top-bar-offset)',
+      left: `max(${margin}px, var(--safe-left))`,
+      right: `max(${margin}px, var(--safe-right))`,
+      width: 'auto',
+      maxWidth: 'none',
+    }
+  }
+
+  const width = Math.min(22 * 16, window.innerWidth - margin * 2 - safeLeft - safeRight)
+  let left = rect.right - width
+  const minLeft = margin + safeLeft
+  const maxLeft = window.innerWidth - width - margin - safeRight
+  left = Math.max(minLeft, Math.min(left, maxLeft))
+
+  return {
+    top: Math.min(rect.bottom + 8, window.innerHeight - margin),
+    left,
+    right: 'auto',
+    width,
+    maxWidth: width,
+  }
+}
 
 export function NotificationBell() {
+  const { profile } = useAuth()
   const plan = usePlanData()
   const [open, setOpen] = useState(false)
   const [mounted, setMounted] = useState(false)
   const [visible, setVisible] = useState(false)
   const [panelStyle, setPanelStyle] = useState<CSSProperties>({})
   const [dismissed, setDismissed] = useState(() => readDismissedReminderIds())
+  const [userTick, setUserTick] = useState(0)
 
   const buttonRef = useRef<HTMLButtonElement>(null)
   const panelRef = useRef<HTMLDivElement>(null)
@@ -47,26 +89,45 @@ export function NotificationBell() {
   const panelId = useId()
 
   const reminders = useMemo(() => {
-    const all = buildReminders({
+    const system = buildReminders({
       budgetWarnings: plan.budgetWarnings,
       recurringRules: plan.recurringRules,
       debts: plan.debts,
       goals: plan.goals,
       transactions: plan.transactions,
     })
-    return filterActiveReminders(all, dismissed)
+    void userTick
+    const accountNames = new Map(plan.activeAccounts.map((a) => [a.id, a.name]))
+    const custom = listDueUserRemindersAsAlerts(readUserReminders(), {
+      currency: profile?.currency ?? 'EUR',
+      accountNames,
+    })
+    return filterActiveReminders([...custom, ...system], dismissed)
   }, [
     plan.budgetWarnings,
     plan.recurringRules,
     plan.debts,
     plan.goals,
     plan.transactions,
+    plan.activeAccounts,
+    profile?.currency,
     dismissed,
+    userTick,
   ])
 
   useEffect(() => {
     setDismissed(readDismissedReminderIds())
   }, [plan.lastSyncedAt])
+
+  useEffect(() => {
+    const onChange = () => setUserTick((n) => n + 1)
+    window.addEventListener(USER_REMINDERS_CHANGED, onChange)
+    window.addEventListener('storage', onChange)
+    return () => {
+      window.removeEventListener(USER_REMINDERS_CHANGED, onChange)
+      window.removeEventListener('storage', onChange)
+    }
+  }, [])
 
   useEffect(() => {
     if (reminders.length === 0) return
@@ -75,9 +136,17 @@ export function NotificationBell() {
 
   useEffect(() => {
     if (open) {
+      const anchor = buttonRef.current
+      if (anchor) setPanelStyle(computePanelStyle(anchor))
       setMounted(true)
-      const frame = requestAnimationFrame(() => setVisible(true))
-      return () => cancelAnimationFrame(frame)
+      let frame2 = 0
+      const frame1 = requestAnimationFrame(() => {
+        frame2 = requestAnimationFrame(() => setVisible(true))
+      })
+      return () => {
+        cancelAnimationFrame(frame1)
+        cancelAnimationFrame(frame2)
+      }
     }
     setVisible(false)
     const timer = window.setTimeout(() => setMounted(false), CLOSE_MS)
@@ -90,38 +159,7 @@ export function NotificationBell() {
     function placePanel() {
       const anchor = buttonRef.current
       if (!anchor) return
-
-      const rect = anchor.getBoundingClientRect()
-      const narrow = window.matchMedia('(max-width: 719px)').matches
-      const margin = 12
-      const rootStyles = getComputedStyle(document.documentElement)
-      const safeLeft = Number.parseFloat(rootStyles.getPropertyValue('--safe-left')) || 0
-      const safeRight = Number.parseFloat(rootStyles.getPropertyValue('--safe-right')) || 0
-
-      if (narrow) {
-        setPanelStyle({
-          top: 'var(--top-bar-offset)',
-          left: `max(${margin}px, var(--safe-left))`,
-          right: `max(${margin}px, var(--safe-right))`,
-          width: 'auto',
-          maxWidth: 'none',
-        })
-        return
-      }
-
-      const width = Math.min(22 * 16, window.innerWidth - margin * 2 - safeLeft - safeRight)
-      let left = rect.right - width
-      const minLeft = margin + safeLeft
-      const maxLeft = window.innerWidth - width - margin - safeRight
-      left = Math.max(minLeft, Math.min(left, maxLeft))
-
-      setPanelStyle({
-        top: Math.min(rect.bottom + 8, window.innerHeight - margin),
-        left,
-        right: 'auto',
-        width,
-        maxWidth: width,
-      })
+      setPanelStyle(computePanelStyle(anchor))
     }
 
     placePanel()
@@ -172,7 +210,8 @@ export function NotificationBell() {
     }
 
     document.addEventListener('keydown', onKey)
-    lockBodyScroll()
+    // Soft lock: keeps sticky top-bar / bottom-nav from jumping.
+    lockBodyScroll('soft')
     return () => {
       document.removeEventListener('keydown', onKey)
       unlockBodyScroll()

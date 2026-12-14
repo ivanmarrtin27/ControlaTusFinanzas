@@ -30,6 +30,7 @@ import {
   filterActiveReminders,
   readDismissedReminderIds,
 } from '@/lib/reminders'
+import { listDueUserRemindersAsAlerts, readUserReminders } from '@/lib/userReminders'
 import { listTemplates } from '@/lib/templateApi'
 import type { TransactionTemplate } from '@/types/database'
 
@@ -77,20 +78,26 @@ export function InicioPage() {
   )
 
   const compactAlerts = useMemo(() => {
-    const all = buildReminders({
+    const system = buildReminders({
       budgetWarnings: money.budgetWarnings,
       recurringRules: money.recurringRules,
       debts: money.debts,
       goals: money.goals,
       transactions: money.transactions,
     })
-    return filterActiveReminders(all, readDismissedReminderIds()).slice(0, 3)
+    const custom = listDueUserRemindersAsAlerts(readUserReminders(), {
+      currency,
+      accountNames: new Map(money.activeAccounts.map((a) => [a.id, a.name])),
+    })
+    return filterActiveReminders([...custom, ...system], readDismissedReminderIds()).slice(0, 3)
   }, [
     money.budgetWarnings,
     money.recurringRules,
     money.debts,
     money.goals,
     money.transactions,
+    money.activeAccounts,
+    currency,
   ])
 
   const accountsLabel = money.loading
