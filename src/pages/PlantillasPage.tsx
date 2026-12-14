@@ -389,8 +389,7 @@ export function PlantillasPage() {
                 Distribución por cuentas
               </span>
               <span
-                className={`muted${Math.abs(pctSum - 100) > 0.05 && parsedSplits.length > 0 ? ' field-error' : ''}`}
-                style={{ fontSize: '0.8rem' }}
+                className={`muted text-sm${Math.abs(pctSum - 100) > 0.05 && parsedSplits.length > 0 ? ' field-error' : ''}`}
               >
                 Suma: {pctSum.toFixed(1)}%
               </span>

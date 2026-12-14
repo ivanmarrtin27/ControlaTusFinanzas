@@ -192,56 +192,54 @@ export function CentroFinancieroPage() {
 
         <div className="indicator-grid">
           <Card className={`indicator-card indicator-${indicatorTone.savings}`}>
-            <p className="label muted" style={{ fontSize: '0.7rem', marginBottom: '0.35rem' }}>
+            <p className="label muted" style={{marginBottom: '0.35rem'}}>
               Tasa de ahorro
             </p>
-            <p className="amount" style={{ margin: 0, fontSize: '1.35rem' }}>
+            <p className="amount amount-kpi" style={{ margin: 0 }}>
               {formatPercent(rate)}
             </p>
-            <p className="muted" style={{ fontSize: '0.75rem', marginTop: '0.4rem' }}>
+            <p className="muted text-sm" style={{marginTop: '0.4rem'}}>
               Meta {formatPercent(SAVINGS_RATE_TARGET)}
             </p>
           </Card>
 
           <Card className={`indicator-card indicator-${indicatorTone.cushion}`}>
-            <p className="label muted" style={{ fontSize: '0.7rem', marginBottom: '0.35rem' }}>
+            <p className="label muted" style={{marginBottom: '0.35rem'}}>
               Colchón actual
             </p>
-            <p className="amount" style={{ margin: 0, fontSize: '1.35rem' }}>
+            <p className="amount amount-kpi" style={{ margin: 0 }}>
               {formatMonths(cushionMonths)}
             </p>
-            <p className="muted" style={{ fontSize: '0.75rem', marginTop: '0.4rem' }}>
+            <p className="muted text-sm" style={{marginTop: '0.4rem'}}>
               Meta {EMERGENCY_MONTHS_TARGET}–{EMERGENCY_MONTHS_STRETCH} meses
             </p>
           </Card>
 
           <Card className={`indicator-card indicator-${indicatorTone.expense}`}>
-            <p className="label muted" style={{ fontSize: '0.7rem', marginBottom: '0.35rem' }}>
+            <p className="label muted" style={{marginBottom: '0.35rem'}}>
               Gastos {deltaVerb(expenseDelta.direction)}
             </p>
             <p
-              className={`amount ${deltaToneClass(expenseDelta.direction, 'cost')}`}
-              style={{ margin: 0, fontSize: '1.35rem' }}
+              className={`amount amount-kpi ${deltaToneClass(expenseDelta.direction, 'cost')}`} style={{ margin: 0 }}
             >
               {formatDeltaArrow(expenseDelta.direction)} {formatDeltaPercent(expenseChange)}
             </p>
-            <p className="muted" style={{ fontSize: '0.75rem', marginTop: '0.4rem' }}>
+            <p className="muted text-sm" style={{marginTop: '0.4rem'}}>
               Mes actual {formatMoney(month.expense, currency)} vs anterior{' '}
               {formatMoney(priorMonth.expense, currency)}
             </p>
           </Card>
 
           <Card className={`indicator-card indicator-${indicatorTone.balance}`}>
-            <p className="label muted" style={{ fontSize: '0.7rem', marginBottom: '0.35rem' }}>
+            <p className="label muted" style={{marginBottom: '0.35rem'}}>
               Balance del mes {deltaVerb(monthBalanceDelta.direction)}
             </p>
             <p
-              className={`amount${month.balance >= 0 ? ' amount-income' : ' amount-expense'}`}
-              style={{ margin: 0, fontSize: '1.35rem' }}
+              className={`amount amount-kpi${month.balance >= 0 ? ' amount-income' : ' amount-expense'}`} style={{ margin: 0 }}
             >
               {formatMoney(month.balance, currency)}
             </p>
-            <p className="muted" style={{ fontSize: '0.75rem', marginTop: '0.4rem' }}>
+            <p className="muted text-sm" style={{marginTop: '0.4rem'}}>
               {formatMoney(month.income, currency)} − {formatMoney(month.expense, currency)}
             </p>
           </Card>
@@ -249,14 +247,14 @@ export function CentroFinancieroPage() {
 
         <Card accent>
           <div className="section-head">
-            <h2 style={{ fontSize: '1rem', margin: 0 }}>Fondo de emergencia</h2>
+            <h2 className="section-title">Fondo de emergencia</h2>
             <Link to="/objetivos" className="text-link">
               Objetivos
             </Link>
           </div>
-          <p className="amount" style={{ fontSize: '1.25rem', margin: '0.65rem 0 0' }}>
+          <p className="amount amount-kpi" style={{ margin: '0.65rem 0 0' }}>
             {formatMoney(plan.totalBalance, currency)}
-            <span className="muted" style={{ fontSize: '0.85rem', fontWeight: 400 }}>
+            <span className="muted text-sm" style={{fontWeight: 400}}>
               {' '}
               / {formatMoney(emergencyTarget, currency)}
             </span>
@@ -266,7 +264,7 @@ export function CentroFinancieroPage() {
             tone={emergencyProgress >= 1 ? 'success' : emergencyProgress >= 0.66 ? 'accent' : 'warn'}
             label={`${Math.round(Math.min(100, emergencyProgress * 100))} % del objetivo`}
           />
-          <p className="muted" style={{ fontSize: '0.8rem', marginTop: '0.5rem' }}>
+          <p className="muted text-sm" style={{marginTop: '0.5rem'}}>
             {effectiveProfileTarget && effectiveProfileTarget > 0
               ? 'Usando tu objetivo personalizado.'
               : avgExpense > 0
@@ -302,7 +300,7 @@ export function CentroFinancieroPage() {
               ) : null}
             </div>
             {targetMessage ? (
-              <p className="muted" style={{ fontSize: '0.8rem', marginTop: '0.5rem' }}>
+              <p className="muted text-sm" style={{marginTop: '0.5rem'}}>
                 {targetMessage}
               </p>
             ) : null}
@@ -311,41 +309,40 @@ export function CentroFinancieroPage() {
 
         <Card>
           <div className="section-head">
-            <h2 style={{ fontSize: '1rem', margin: 0 }}>Previsión 30 días</h2>
+            <h2 className="section-title">Previsión 30 días</h2>
             <Link to="/planificacion" className="text-link">
               Recurrentes
             </Link>
           </div>
           <div className="summary-grid" style={{ marginTop: '0.75rem' }}>
             <div>
-              <p className="label muted" style={{ fontSize: '0.7rem', marginBottom: '0.25rem' }}>
+              <p className="label muted" style={{marginBottom: '0.25rem'}}>
                 Cobros previstos
               </p>
-              <p className="amount amount-income" style={{ margin: 0, fontSize: '1rem' }}>
+              <p className="amount amount-income amount-row" style={{ margin: 0 }}>
                 {formatMoney(cashflowSummary.income, currency)}
               </p>
             </div>
             <div>
-              <p className="label muted" style={{ fontSize: '0.7rem', marginBottom: '0.25rem' }}>
+              <p className="label muted" style={{marginBottom: '0.25rem'}}>
                 Pagos previstos
               </p>
-              <p className="amount amount-expense" style={{ margin: 0, fontSize: '1rem' }}>
+              <p className="amount amount-expense amount-row" style={{ margin: 0 }}>
                 {formatMoney(cashflowSummary.expense, currency)}
               </p>
             </div>
             <div className="summary-span">
-              <p className="label muted" style={{ fontSize: '0.7rem', marginBottom: '0.25rem' }}>
+              <p className="label muted" style={{marginBottom: '0.25rem'}}>
                 Neto previsto
               </p>
               <p
-                className={`amount${cashflowSummary.net >= 0 ? ' amount-income' : ' amount-expense'}`}
-                style={{ margin: 0, fontSize: '1.05rem' }}
+                className={`amount amount-kpi${cashflowSummary.net >= 0 ? ' amount-income' : ' amount-expense'}`} style={{ margin: 0 }}
               >
                 {formatMoney(cashflowSummary.net, currency)}
               </p>
             </div>
           </div>
-          <p className="muted" style={{ fontSize: '0.8rem', marginTop: '0.65rem' }}>
+          <p className="muted text-sm" style={{marginTop: '0.65rem'}}>
             Combina reglas recurrentes activas y movimientos con fecha futura (sin duplicar si
             ya están vinculados a una regla).
           </p>
@@ -375,7 +372,7 @@ export function CentroFinancieroPage() {
                     <span
                       className="money-dot"
                       style={{
-                        background: item.type === 'income' ? 'var(--success)' : '#f87171',
+                        background: item.type === 'income' ? 'var(--success)' : 'var(--danger)',
                       }}
                     />
                     <span className="money-row-main">
@@ -394,7 +391,7 @@ export function CentroFinancieroPage() {
                 )
               })}
               {cashflow.length > 12 ? (
-                <p className="muted" style={{ fontSize: '0.8rem', padding: '0.35rem 0.5rem' }}>
+                <p className="muted text-sm" style={{padding: '0.35rem 0.5rem'}}>
                   +{cashflow.length - 12} más en los próximos 30 días
                 </p>
               ) : null}

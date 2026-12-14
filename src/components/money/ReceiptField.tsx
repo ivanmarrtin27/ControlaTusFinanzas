@@ -96,7 +96,7 @@ export function ReceiptField({
           </a>
         </div>
       ) : loadingSigned ? (
-        <p className="muted" style={{ fontSize: '0.8rem' }}>
+        <p className="muted text-sm">
           Cargando foto…
         </p>
       ) : null}

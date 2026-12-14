@@ -18,7 +18,7 @@ export function TemplateChips({
   if (templates.length === 0) {
     if (!emptyHint) return null
     return (
-      <p className="muted" style={{ fontSize: '0.8rem', margin: 0 }}>
+      <p className="muted text-sm" style={{margin: 0}}>
         Sin plantillas. Créalas en Más → Plantillas.
       </p>
     )

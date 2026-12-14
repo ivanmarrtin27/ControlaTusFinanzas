@@ -134,7 +134,7 @@ export function EtiquetasPage() {
                 <span className="money-dot" style={{ background: tag.color }} />
                 <span className="money-row-main">
                   <strong>{tag.name}</strong>
-                  <span className="muted mono" style={{ fontSize: '0.8rem' }}>
+                  <span className="muted mono text-sm">
                     {tag.color}
                   </span>
                 </span>

@@ -74,7 +74,7 @@ export function PlanificacionPage() {
           <div className="section-head">
             <div>
               <strong>Objetivos de ahorro</strong>
-              <p className="muted" style={{ fontSize: '0.8rem', margin: '0.2rem 0 0' }}>
+              <p className="muted text-sm" style={{margin: '0.2rem 0 0'}}>
                 {plan.activeGoals.length === 0
                   ? 'Todavía no tienes metas activas.'
                   : `${plan.activeGoals.length} objetivo${plan.activeGoals.length === 1 ? '' : 's'} activo${plan.activeGoals.length === 1 ? '' : 's'}.`}

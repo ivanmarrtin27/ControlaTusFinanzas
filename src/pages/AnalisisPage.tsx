@@ -100,7 +100,7 @@ export function AnalisisPage() {
         <ConfigBanner configured={money.configured} error={money.error} />
 
         <Card className="analisis-period-card">
-          <p className="label muted" style={{ fontSize: '0.75rem', marginBottom: '0.65rem' }}>
+          <p className="label muted" style={{marginBottom: '0.65rem'}}>
             Periodo
           </p>
           <div className="chip-row period-chips" role="tablist" aria-label="Selector de periodo">
@@ -141,10 +141,10 @@ export function AnalisisPage() {
         <div className="stack-md analisis-body">
         <div className="summary-grid">
           <Card className="analisis-metric">
-            <p className="label muted" style={{ fontSize: '0.7rem', marginBottom: '0.35rem' }}>
+            <p className="label muted" style={{marginBottom: '0.35rem'}}>
               Ingresos
             </p>
-            <p className="amount amount-income" style={{ margin: 0 }}>
+            <p className="amount amount-income amount-kpi" style={{ margin: 0 }}>
               {formatMoney(current.income, currency)}
             </p>
             <p
@@ -161,10 +161,10 @@ export function AnalisisPage() {
             </p>
           </Card>
           <Card className="analisis-metric">
-            <p className="label muted" style={{ fontSize: '0.7rem', marginBottom: '0.35rem' }}>
+            <p className="label muted" style={{marginBottom: '0.35rem'}}>
               Gastos
             </p>
-            <p className="amount amount-expense" style={{ margin: 0 }}>
+            <p className="amount amount-expense amount-kpi" style={{ margin: 0 }}>
               {formatMoney(current.expense, currency)}
             </p>
             <p
@@ -181,12 +181,11 @@ export function AnalisisPage() {
             </p>
           </Card>
           <Card elevated className="summary-span analisis-balance">
-            <p className="label muted" style={{ fontSize: '0.7rem', marginBottom: '0.35rem' }}>
+            <p className="label muted" style={{marginBottom: '0.35rem'}}>
               Balance del periodo
             </p>
             <p
-              className={`amount${current.balance >= 0 ? ' amount-income' : ' amount-expense'}`}
-              style={{ margin: 0 }}
+              className={`amount amount-kpi${current.balance >= 0 ? ' amount-income' : ' amount-expense'}`} style={{ margin: 0 }}
             >
               {formatMoney(current.balance, currency)}
             </p>
@@ -204,7 +203,7 @@ export function AnalisisPage() {
                 }}
               />
             </div>
-            <p className="muted analisis-count" style={{ fontSize: '0.75rem', marginTop: '0.5rem' }}>
+            <p className="muted analisis-count text-sm" style={{marginTop: '0.5rem'}}>
               {current.count === 0
                 ? 'Sin movimientos en este periodo.'
                 : `${current.count} movimiento${current.count === 1 ? '' : 's'}`}
@@ -213,30 +212,28 @@ export function AnalisisPage() {
         </div>
 
         <Card className="analisis-compare">
-          <h2 style={{ fontSize: '1rem', margin: 0 }}>Comparativa</h2>
-          <p style={{ marginTop: '0.65rem', fontSize: '0.9rem', lineHeight: 1.45 }}>
+          <h2 className="section-title">Comparativa</h2>
+          <p className="text-md" style={{ marginTop: '0.65rem', lineHeight: 1.45 }}>
             {insight.text}
           </p>
           {previous.count > 0 ? (
             <div className="summary-grid" style={{ marginTop: '0.85rem' }}>
               <div>
-                <p className="label muted" style={{ fontSize: '0.7rem', marginBottom: '0.25rem' }}>
+                <p className="label muted" style={{marginBottom: '0.25rem'}}>
                   Balance anterior
                 </p>
                 <p
-                  className={`amount${previous.balance >= 0 ? ' amount-income' : ' amount-expense'}`}
-                  style={{ margin: 0, fontSize: '0.95rem' }}
+                  className={`amount amount-kpi${previous.balance >= 0 ? ' amount-income' : ' amount-expense'}`} style={{ margin: 0 }}
                 >
                   {formatMoney(previous.balance, currency)}
                 </p>
               </div>
               <div>
-                <p className="label muted" style={{ fontSize: '0.7rem', marginBottom: '0.25rem' }}>
+                <p className="label muted" style={{marginBottom: '0.25rem'}}>
                   Balance {deltaVerb(balanceCmpDelta.direction)}
                 </p>
                 <p
-                  className={`amount ${deltaToneClass(balanceCmpDelta.direction, 'wealth')}`}
-                  style={{ margin: 0, fontSize: '0.95rem' }}
+                  className={`amount amount-kpi ${deltaToneClass(balanceCmpDelta.direction, 'wealth')}`} style={{ margin: 0 }}
                 >
                   {formatDeltaArrow(balanceCmpDelta.direction)}{' '}
                   {formatDeltaAbsolute(insight.balanceDelta, currency)}
@@ -248,7 +245,7 @@ export function AnalisisPage() {
 
         <Card className="analisis-cats">
           <div className="section-head">
-            <h2 style={{ fontSize: '1rem', margin: 0 }}>Gastos por categoría</h2>
+            <h2 className="section-title">Gastos por categoría</h2>
             <Link to="/categorias" className="text-link">
               Categorías
             </Link>
@@ -298,15 +295,15 @@ export function AnalisisPage() {
 
         <Card className="analisis-wealth">
           <div className="section-head">
-            <h2 style={{ fontSize: '1rem', margin: 0 }}>Patrimonio</h2>
+            <h2 className="section-title">Patrimonio</h2>
             <Link to="/cuentas" className="text-link">
               Cuentas
             </Link>
           </div>
-          <p className="amount" style={{ fontSize: '1.35rem', margin: '0.65rem 0 0' }}>
+          <p className="amount amount-kpi" style={{ margin: '0.65rem 0 0' }}>
             {formatMoney(money.totalBalance, currency)}
           </p>
-          <p className="muted" style={{ fontSize: '0.85rem', marginTop: '0.35rem' }}>
+          <p className="muted text-sm" style={{marginTop: '0.35rem'}}>
             {money.activeAccounts.length === 0
               ? 'Sin cuentas activas.'
               : `Suma de ${money.activeAccounts.length} cuenta${money.activeAccounts.length === 1 ? '' : 's'} activa${money.activeAccounts.length === 1 ? '' : 's'}.`}

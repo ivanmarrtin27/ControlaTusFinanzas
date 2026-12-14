@@ -149,7 +149,7 @@ export function InicioPage() {
           {money.loading ? (
             <Skeleton className="skeleton-line-hero" label="Cargando patrimonio" />
           ) : (
-            <p className="home-hero-amount amount">{formatMoney(money.totalBalance, currency)}</p>
+            <p className="home-hero-amount amount amount-hero">{formatMoney(money.totalBalance, currency)}</p>
           )}
           <p className="home-hero-meta muted">{accountsLabel}</p>
         </section>
@@ -192,7 +192,7 @@ export function InicioPage() {
                         style={{ background: account.color || 'var(--accent)' }}
                       />
                       <span className="home-account-name">{account.name}</span>
-                      <span className="amount home-account-balance">
+                      <span className="amount amount-row home-account-balance">
                         {formatMoney(balance, currency)}
                       </span>
                     </Link>

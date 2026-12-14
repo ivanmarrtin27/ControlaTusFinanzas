@@ -269,7 +269,7 @@ export function ImportPanel({
         </div>
 
         {parse ? (
-          <p className="muted" style={{ fontSize: '0.8rem', marginTop: '0.5rem' }}>
+          <p className="muted text-sm" style={{marginTop: '0.5rem'}}>
             Archivo: {parse.table.sourceName} ({parse.table.sourceKind.toUpperCase()},{' '}
             {parse.table.rows.length} filas)
             {parse.autoMapped ? ' · columnas detectadas' : ' · mapeo manual'}
@@ -354,7 +354,7 @@ export function ImportPanel({
           <div className="section-head">
             <div>
               <strong>Vista previa</strong>
-              <p className="muted" style={{ fontSize: '0.8rem', margin: '0.2rem 0 0' }}>
+              <p className="muted text-sm" style={{margin: '0.2rem 0 0'}}>
                 {summary.selected} de {summary.total} listos · ingresos{' '}
                 {formatMoney(summary.income, currency)} · gastos{' '}
                 {formatMoney(summary.expense, currency)}
@@ -411,7 +411,7 @@ export function ImportPanel({
             ))}
           </ul>
           {preview.length > 80 ? (
-            <p className="muted" style={{ fontSize: '0.8rem', marginTop: '0.5rem' }}>
+            <p className="muted text-sm" style={{marginTop: '0.5rem'}}>
               Mostrando 80 de {preview.length}. Al confirmar se importan todas las seleccionadas.
             </p>
           ) : null}

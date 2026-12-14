@@ -29,7 +29,7 @@ body {
   overflow-x: clip;
   font-family: var(--font-body);
   font-size: var(--text-md);
-  font-weight: 400;
+  font-weight: var(--fw-regular);
   line-height: var(--lh-body);
   color: var(--text);
   background: var(--bg);
@@ -73,7 +73,7 @@ h6,
 .label,
 .brand-mark {
   font-family: var(--font-display);
-  font-weight: 700;
+  font-weight: var(--fw-bold);
   line-height: var(--lh-heading);
   letter-spacing: -0.02em;
   margin: 0;
@@ -82,7 +82,7 @@ h6,
 
 h1 {
   font-size: var(--text-h1);
-  font-weight: 700;
+  font-weight: var(--fw-bold);
   letter-spacing: -0.02em;
 }
 
@@ -96,12 +96,42 @@ h3 {
   letter-spacing: 0;
 }
 
+h4 {
+  font-size: var(--text-h4);
+}
+
 .label {
   font-size: var(--text-label);
-  font-weight: 700;
+  font-weight: var(--fw-bold);
   letter-spacing: 0.08em;
   text-transform: uppercase;
   color: var(--text-muted);
+}
+
+/* Text scale utilities — prefer these over inline fontSize */
+.text-xs {
+  font-size: var(--text-xs);
+}
+.text-sm {
+  font-size: var(--text-sm);
+}
+.text-md {
+  font-size: var(--text-md);
+}
+.text-lg {
+  font-size: var(--text-lg);
+}
+.text-h4 {
+  font-size: var(--text-h4);
+}
+.section-title {
+  font-family: var(--font-display);
+  font-size: var(--section-title-size);
+  font-weight: var(--fw-bold);
+  letter-spacing: -0.01em;
+  line-height: var(--lh-heading);
+  margin: 0;
+  color: var(--text);
 }
 
 p {
@@ -174,6 +204,37 @@ button {
 .mono {
   font-family: var(--font-mono);
   font-variant-numeric: tabular-nums;
+  font-weight: var(--fw-semibold);
+  line-height: var(--lh-amount);
+}
+
+/* Amount size roles — pair with .amount */
+.amount-hero {
+  font-size: var(--text-amount-hero);
+  font-weight: var(--fw-bold);
+  letter-spacing: -0.03em;
+  line-height: var(--lh-display);
+}
+
+.amount-kpi {
+  font-size: var(--text-amount-kpi);
+  font-weight: var(--fw-semibold);
+}
+
+.amount-row {
+  font-size: var(--text-amount-row);
+  font-weight: var(--fw-semibold);
+}
+
+.amount-sm {
+  font-size: var(--text-amount-sm);
+  font-weight: var(--fw-medium);
+}
+
+/* Transfers / unsigned money — neutral, no P&L tint */
+.amount-transfer,
+.money-row-transfer .amount {
+  color: var(--text);
 }
 
 .muted {
@@ -183,7 +244,7 @@ button {
 .page .section-head h2,
 .page .card > h2 {
   color: var(--text);
-  font-weight: 700;
+  font-weight: var(--fw-bold);
   letter-spacing: -0.01em;
 }
 
@@ -228,13 +289,15 @@ button {
 }
 
 .page-header h1 {
-  font-size: 1.125rem;
-  line-height: 1.2;
+  font-size: var(--text-page-title);
+  line-height: var(--lh-heading);
+  font-weight: var(--fw-bold);
 }
 
 .page .stack-md > .card > h2,
 .page .section-head h2 {
   font-size: var(--section-title-size);
+  font-weight: var(--fw-bold);
 }
 
 .page-header p,
@@ -331,6 +394,8 @@ button {
     --row-pad-y: 0.75rem;
     --row-pad-x: var(--space-md);
     --section-title-size: 1rem;
+    --text-page-title: clamp(1.35rem, 2vw, 1.75rem);
+    --text-amount-kpi: 1.45rem;
   }
 
   .page {
@@ -356,7 +421,7 @@ button {
   }
 
   .page-header h1 {
-    font-size: clamp(1.35rem, 2vw, 1.75rem);
+    font-size: var(--text-page-title);
   }
 
   .page-header p,

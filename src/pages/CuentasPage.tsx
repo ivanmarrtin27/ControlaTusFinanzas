@@ -338,13 +338,13 @@ export function CuentasPage() {
         )}
 
         <Card>
-          <p className="label muted" style={{ fontSize: '0.75rem', marginBottom: '0.35rem' }}>
+          <p className="label muted" style={{marginBottom: '0.35rem'}}>
             Patrimonio (cuentas activas)
           </p>
-          <p className="amount" style={{ fontSize: '1.35rem', margin: 0 }}>
+          <p className="amount amount-kpi" style={{ margin: 0 }}>
             {formatMoney(money.totalBalance, currency)}
           </p>
-          <p className="muted" style={{ fontSize: '0.75rem', marginTop: '0.45rem', lineHeight: 1.4 }}>
+          <p className="muted text-sm" style={{marginTop: '0.45rem', lineHeight: 1.4}}>
             El saldo de cada cuenta = saldo inicial + ingresos − gastos ± transferencias. Usa
             «Actualizar saldo» si el banco no coincide: se crea un ajuste sin borrar historial.
           </p>

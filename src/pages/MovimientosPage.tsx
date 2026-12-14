@@ -516,10 +516,10 @@ export function MovimientosPage() {
         {templates.length > 0 ? (
           <div>
             <div className="section-head" style={{ marginBottom: '0.35rem' }}>
-              <p className="muted" style={{ margin: 0, fontSize: '0.8rem' }}>
+              <p className="muted text-sm" style={{margin: 0}}>
                 Plantillas rápidas
               </p>
-              <Link to="/plantillas" className="text-link" style={{ fontSize: '0.8rem' }}>
+              <Link to="/plantillas" className="text-link text-sm">
                 Gestionar
               </Link>
             </div>

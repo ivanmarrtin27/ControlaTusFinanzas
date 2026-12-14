@@ -202,8 +202,8 @@ export function RecurringPanel({
     <div className="stack-md">
       <div className="section-head">
         <div>
-          <h2 style={{ fontSize: '1rem', margin: 0 }}>Recurrentes</h2>
-          <p className="muted" style={{ fontSize: '0.8rem', margin: '0.25rem 0 0' }}>
+          <h2 className="section-title">Recurrentes</h2>
+          <p className="muted text-sm" style={{margin: '0.25rem 0 0'}}>
             Ingresos y gastos que se repiten. Previsión a 30 días calculada en el dispositivo.
           </p>
         </div>
@@ -214,28 +214,27 @@ export function RecurringPanel({
 
       <div className="summary-grid">
         <Card>
-          <p className="label muted" style={{ fontSize: '0.7rem', marginBottom: '0.35rem' }}>
+          <p className="label muted" style={{marginBottom: '0.35rem'}}>
             Cobros 30 días
           </p>
-          <p className="amount amount-income" style={{ margin: 0 }}>
+          <p className="amount amount-income amount-kpi" style={{ margin: 0 }}>
             {formatMoney(forecastSummary.income, currency)}
           </p>
         </Card>
         <Card>
-          <p className="label muted" style={{ fontSize: '0.7rem', marginBottom: '0.35rem' }}>
+          <p className="label muted" style={{marginBottom: '0.35rem'}}>
             Pagos 30 días
           </p>
-          <p className="amount amount-expense" style={{ margin: 0 }}>
+          <p className="amount amount-expense amount-kpi" style={{ margin: 0 }}>
             {formatMoney(forecastSummary.expense, currency)}
           </p>
         </Card>
         <Card elevated className="summary-span">
-          <p className="label muted" style={{ fontSize: '0.7rem', marginBottom: '0.35rem' }}>
+          <p className="label muted" style={{marginBottom: '0.35rem'}}>
             Neto previsto · {forecastSummary.count} ocurrencias
           </p>
           <p
-            className={`amount${forecastSummary.net >= 0 ? ' amount-income' : ' amount-expense'}`}
-            style={{ margin: 0 }}
+            className={`amount amount-kpi${forecastSummary.net >= 0 ? ' amount-income' : ' amount-expense'}`} style={{ margin: 0 }}
           >
             {formatMoney(forecastSummary.net, currency)}
           </p>
@@ -311,7 +310,7 @@ export function RecurringPanel({
 
       {forecast.length > 0 ? (
         <Card>
-          <h3 style={{ fontSize: '0.95rem', margin: '0 0 0.75rem' }}>Próximos 30 días</h3>
+          <h3 className="section-title" style={{ margin: '0 0 0.75rem' }}>Próximos 30 días</h3>
           <div className="money-list">
             {forecast.slice(0, 12).map((item) => (
               <div key={`${item.ruleId}-${item.date}`} className="money-row money-row-static">

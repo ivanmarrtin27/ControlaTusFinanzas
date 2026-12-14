@@ -151,8 +151,8 @@ export function BudgetsPanel({
     <div className="stack-md">
       <div className="section-head">
         <div>
-          <h2 style={{ fontSize: '1rem', margin: 0 }}>Límites · {periodLabel}</h2>
-          <p className="muted" style={{ fontSize: '0.8rem', margin: '0.25rem 0 0' }}>
+          <h2 className="section-title">Límites · {periodLabel}</h2>
+          <p className="muted text-sm" style={{margin: '0.25rem 0 0'}}>
             Presupuesto por categoría de gasto frente a lo gastado este mes.
           </p>
         </div>

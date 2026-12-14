@@ -11,8 +11,8 @@ export function PrivacidadPage() {
 
       <div className="stack-md" style={{ maxWidth: '40rem' }}>
         <Card>
-          <h2 style={{ fontSize: '1rem' }}>Resumen</h2>
-          <p className="muted" style={{ fontSize: '0.9rem', lineHeight: 1.5 }}>
+          <h2 className="section-title">Resumen</h2>
+          <p className="muted text-sm" style={{lineHeight: 1.5}}>
             ControlaTusFinanzas es una app gratuita de finanzas personales. Tus datos
             financieros (cuentas, movimientos, presupuestos, etc.) se guardan en{' '}
             <strong>Supabase</strong> (PostgreSQL) asociados a tu cuenta de usuario, con
@@ -21,7 +21,7 @@ export function PrivacidadPage() {
         </Card>
 
         <Card>
-          <h2 style={{ fontSize: '1rem' }}>Qué datos tratamos</h2>
+          <h2 className="section-title">Qué datos tratamos</h2>
           <ul className="privacy-list">
             <li>Email y, si usas Google, datos básicos de identidad del proveedor.</li>
             <li>Preferencias de perfil (nombre, moneda, color de acento).</li>
@@ -31,7 +31,7 @@ export function PrivacidadPage() {
         </Card>
 
         <Card>
-          <h2 style={{ fontSize: '1rem' }}>Qué no hacemos</h2>
+          <h2 className="section-title">Qué no hacemos</h2>
           <ul className="privacy-list">
             <li>No vendemos tus datos.</li>
             <li>No conectamos con bancos (sin open banking).</li>
@@ -41,8 +41,8 @@ export function PrivacidadPage() {
         </Card>
 
         <Card>
-          <h2 style={{ fontSize: '1rem' }}>Conservación y borrado</h2>
-          <p className="muted" style={{ fontSize: '0.9rem', lineHeight: 1.5 }}>
+          <h2 className="section-title">Conservación y borrado</h2>
+          <p className="muted text-sm" style={{lineHeight: 1.5}}>
             Puedes exportar un backup JSON desde Ajustes. También puedes{' '}
             <Link to="/ajustes" className="text-link">
               eliminar tu cuenta
@@ -53,14 +53,14 @@ export function PrivacidadPage() {
         </Card>
 
         <Card>
-          <h2 style={{ fontSize: '1rem' }}>Contacto</h2>
-          <p className="muted" style={{ fontSize: '0.9rem', margin: 0 }}>
+          <h2 className="section-title">Contacto</h2>
+          <p className="muted text-sm" style={{margin: 0}}>
             Si tienes dudas sobre privacidad, escribe al correo con el que te registraste
             o abre un issue en el repositorio del proyecto.
           </p>
         </Card>
 
-        <p className="muted" style={{ fontSize: '0.8rem' }}>
+        <p className="muted text-sm">
           Última actualización: noviembre 2026 ·{' '}
           <Link to="/auth/login" className="text-link">
             Volver al acceso

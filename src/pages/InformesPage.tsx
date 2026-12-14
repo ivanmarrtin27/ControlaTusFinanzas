@@ -165,7 +165,7 @@ export function InformesPage() {
         <div className="informes-board">
           <div className="informes-controls stack-md">
             <Card>
-              <p className="label muted" style={{ fontSize: '0.75rem', marginBottom: '0.65rem' }}>
+              <p className="label muted" style={{marginBottom: '0.65rem'}}>
                 Periodo
               </p>
               <div className="chip-row period-chips" role="group" aria-label="Periodo del informe">
@@ -248,7 +248,7 @@ export function InformesPage() {
         </div>
 
         <Card className="informes-exports">
-          <h2 style={{ fontSize: '1rem', marginBottom: '0.75rem' }}>Descargas</h2>
+          <h2 className="section-title" style={{ marginBottom: '0.75rem' }}>Descargas</h2>
           <div className="header-actions" style={{ flexWrap: 'wrap' }}>
             <Button onClick={() => void handleExcel()} disabled={disabled}>
               {busy === 'excel' ? 'Generando Excel…' : 'Descargar Excel'}

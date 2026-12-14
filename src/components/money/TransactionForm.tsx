@@ -424,7 +424,7 @@ export function TransactionForm({
       </div>
 
       {!isEdit && activeTemplate && isMultiAccountTemplate(activeTemplate) ? (
-        <p className="muted split-hint" style={{ margin: '-0.35rem 0 0', fontSize: '0.8rem' }}>
+        <p className="muted split-hint text-sm" style={{ margin: '-0.35rem 0 0' }}>
           {multiSplit
             ? 'La cuenta se reparte según la plantilla (ver vista previa abajo).'
             : 'Introduce el importe para ver cómo se reparte entre cuentas.'}

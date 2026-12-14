@@ -75,7 +75,7 @@ export function CalendarioPage() {
 
         <Card>
           <div className="section-head">
-            <h2 style={{ fontSize: '1rem', margin: 0, textTransform: 'capitalize' }}>
+            <h2 className="section-title" style={{ textTransform: 'capitalize' }}>
               {monthLabel}
             </h2>
             <div className="header-actions">
@@ -135,7 +135,7 @@ export function CalendarioPage() {
         </Card>
 
         <Card>
-          <h2 style={{ fontSize: '1rem', marginBottom: '0.75rem' }}>
+          <h2 className="section-title" style={{ marginBottom: '0.75rem' }}>
             {formatShortDate(selected)}
           </h2>
           {selectedEvents.length === 0 ? (
@@ -162,7 +162,7 @@ export function CalendarioPage() {
 
         <Card>
           <div className="section-head">
-            <h2 style={{ fontSize: '1rem', margin: 0 }}>Próximos 45 días</h2>
+            <h2 className="section-title">Próximos 45 días</h2>
             <Link to="/planificacion" className="text-link">
               Planificación
             </Link>

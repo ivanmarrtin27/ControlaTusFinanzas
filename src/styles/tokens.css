@@ -34,13 +34,21 @@
   --info: #3b82f6;
   --rare: #a855f7;
 
-  /* Typography — DM Sans + JetBrains Mono · clear hierarchy */
-  --font-display: 'DM Sans', system-ui, sans-serif;
-  --font-body: 'DM Sans', system-ui, sans-serif;
+  /* Typography — DM Sans (UI) + JetBrains Mono (amounts) · role scale */
+  --font-sans: 'DM Sans', system-ui, sans-serif;
+  --font-display: var(--font-sans);
+  --font-body: var(--font-sans);
   --font-mono: 'JetBrains Mono', ui-monospace, monospace;
 
+  --fw-regular: 400;
+  --fw-medium: 500;
+  --fw-semibold: 600;
+  --fw-bold: 700;
+
+  /* Type scale */
   --text-display: 3.5rem;
   --text-h1: 1.75rem;
+  --text-page-title: 1.125rem; /* mobile page header; desktop overrides */
   --text-h2: 1.25rem;
   --text-h3: 1.0625rem;
   --text-h4: 0.9375rem;
@@ -51,10 +59,17 @@
   --text-chip: 0.8125rem;
   --text-label: 0.75rem;
 
+  /* Amount roles (always pair with .amount / mono + tabular-nums) */
+  --text-amount-hero: clamp(1.85rem, 7.5vw, 2.6rem);
+  --text-amount-kpi: 1.35rem;
+  --text-amount-row: 0.9375rem;
+  --text-amount-sm: 0.8125rem;
+
   --lh-display: 1.1;
   --lh-heading: 1.25;
   --lh-body: 1.5;
   --lh-tight: 1.35;
+  --lh-amount: 1.15;
 
   /* Icons — shared stroke set size */
   --icon-sm: 1.125rem;

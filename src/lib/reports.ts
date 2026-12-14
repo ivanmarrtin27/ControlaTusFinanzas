@@ -86,15 +86,15 @@ export function buildReportHtml(params: {
 <meta charset="utf-8" />
 <title>${escapeHtml(params.title)}</title>
 <style>
-  body { font-family: DM Sans, Segoe UI, sans-serif; color: #111; margin: 2rem; }
-  h1 { font-size: 1.4rem; margin: 0 0 0.25rem; }
+  body { font-family: 'DM Sans', system-ui, sans-serif; color: #111; margin: 2rem; }
+  h1 { font-size: 1.4rem; margin: 0 0 0.25rem; font-family: 'DM Sans', system-ui, sans-serif; }
   .muted { color: #555; margin-bottom: 1.5rem; }
   table { width: 100%; border-collapse: collapse; margin-top: 1rem; }
   th, td { border-bottom: 1px solid #ddd; padding: 0.5rem; text-align: left; }
   th { font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.04em; }
   .cards { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.75rem; }
   .card { border: 1px solid #ddd; border-radius: 8px; padding: 0.75rem; }
-  .amount { font-family: ui-monospace, monospace; font-size: 1.1rem; }
+  .amount { font-family: 'JetBrains Mono', ui-monospace, monospace; font-variant-numeric: tabular-nums; font-size: 1.1rem; font-weight: 600; }
   @media print { body { margin: 0.75rem; } }
 </style>
 </head>

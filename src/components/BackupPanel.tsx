@@ -143,12 +143,12 @@ export function BackupPanel() {
       {pending ? (
         <div className="backup-import-warn" role="alert">
           <p style={{ margin: 0, fontWeight: 600 }}>Esta importación sustituye tus datos actuales</p>
-          <p className="muted" style={{ margin: '0.5rem 0 0', fontSize: '0.85rem' }}>
+          <p className="muted text-sm" style={{margin: '0.5rem 0 0'}}>
             Se borrarán las filas de las entidades incluidas en la copia y se insertarán las del
             archivo (estrategia <strong>replace</strong>, no merge). El perfil se actualiza; no se
             elimina la cuenta. Exporta antes si quieres conservar lo que hay ahora.
           </p>
-          <p className="muted" style={{ margin: '0.5rem 0 0', fontSize: '0.85rem' }}>
+          <p className="muted text-sm" style={{margin: '0.5rem 0 0'}}>
             Resumen: {summarizeBackup(pending)}
           </p>
           <label className="field-label" htmlFor="backup-confirm" style={{ marginTop: '0.75rem' }}>

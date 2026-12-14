@@ -261,8 +261,8 @@ export function DebtsPanel({
     <div className="stack-md">
       <div className="section-head">
         <div>
-          <h2 style={{ fontSize: '1rem', margin: 0 }}>Deudas</h2>
-          <p className="muted" style={{ fontSize: '0.8rem', margin: '0.25rem 0 0' }}>
+          <h2 className="section-title">Deudas</h2>
+          <p className="muted text-sm" style={{margin: '0.25rem 0 0'}}>
             Lo que debes y lo que te deben, con registro de pagos.
           </p>
         </div>
@@ -327,7 +327,7 @@ export function DebtsPanel({
                   <span
                     className="money-dot"
                     style={{
-                      background: debt.direction === 'owe' ? '#f87171' : 'var(--accent)',
+                      background: debt.direction === 'owe' ? 'var(--danger)' : 'var(--accent)',
                     }}
                   />
                   <span className="money-row-main">

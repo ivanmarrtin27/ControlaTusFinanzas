@@ -114,8 +114,8 @@ export function PeriodReportChart({
     <Card className="period-chart-card">
       <div className="section-head">
         <div>
-          <h2 style={{ fontSize: '1rem', margin: 0 }}>Gráfico del periodo</h2>
-          <p className="muted" style={{ fontSize: '0.75rem', margin: '0.25rem 0 0' }}>
+          <h2 className="section-title">Gráfico del periodo</h2>
+          <p className="muted text-sm" style={{margin: '0.25rem 0 0'}}>
             {rangeLabel} · balance acumulado {grainLabel}
           </p>
         </div>
@@ -149,19 +149,18 @@ export function PeriodReportChart({
       </div>
 
       {!hasActivity ? (
-        <p className="muted" style={{ fontSize: '0.85rem', margin: '0.85rem 0 0' }}>
+        <p className="muted text-sm" style={{margin: '0.85rem 0 0'}}>
           Sin movimientos en este periodo: el gráfico se llenará al registrar ingresos o
           gastos.
         </p>
       ) : (
         <div className="period-trend">
           <div className="period-trend-head">
-            <p className="label muted" style={{ fontSize: '0.7rem', margin: 0 }}>
+            <p className="label muted" style={{margin: 0}}>
               Balance acumulado
             </p>
             <p
-              className={`amount${positiveEnd ? ' amount-income' : ' amount-expense'}`}
-              style={{ margin: 0, fontSize: '0.9rem' }}
+              className={`amount amount-kpi${positiveEnd ? ' amount-income' : ' amount-expense'}`} style={{ margin: 0 }}
             >
               {active
                 ? `${active.label}: ${formatMoney(active.cumulative, currency)}`
@@ -180,12 +179,12 @@ export function PeriodReportChart({
               <linearGradient id={`trend-fill-${gradientId}`} x1="0" y1="0" x2="0" y2="1">
                 <stop
                   offset="0%"
-                  stopColor={positiveEnd ? 'var(--success)' : '#f87171'}
+                  stopColor={positiveEnd ? 'var(--success)' : 'var(--danger)'}
                   stopOpacity="0.35"
                 />
                 <stop
                   offset="100%"
-                  stopColor={positiveEnd ? 'var(--success)' : '#f87171'}
+                  stopColor={positiveEnd ? 'var(--success)' : 'var(--danger)'}
                   stopOpacity="0.02"
                 />
               </linearGradient>
@@ -210,7 +209,7 @@ export function PeriodReportChart({
               <path
                 d={chart.path}
                 fill="none"
-                stroke={positiveEnd ? 'var(--success)' : '#f87171'}
+                stroke={positiveEnd ? 'var(--success)' : 'var(--danger)'}
                 strokeWidth="2.25"
                 strokeLinecap="round"
                 strokeLinejoin="round"
@@ -225,7 +224,7 @@ export function PeriodReportChart({
                 cy={m.y}
                 r={hoverIndex === m.index ? 4.5 : trend.points.length <= 14 ? 3 : 0}
                 className="period-trend-dot"
-                fill={positiveEnd ? 'var(--success)' : '#f87171'}
+                fill={positiveEnd ? 'var(--success)' : 'var(--danger)'}
                 opacity={hoverIndex === m.index || trend.points.length <= 14 ? 1 : 0}
               />
             ))}

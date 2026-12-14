@@ -310,7 +310,7 @@ export function AjustesPage() {
 
               <Card>
                 <h3 className="ajustes-card-title">Acerca de</h3>
-                <p className="muted" style={{ fontSize: '0.85rem', margin: '0 0 0.65rem' }}>
+                <p className="muted text-sm" style={{margin: '0 0 0.65rem'}}>
                   ControlaTusFinanzas — registro personal de ingresos y gastos.
                 </p>
                 <DeveloperCredit />
