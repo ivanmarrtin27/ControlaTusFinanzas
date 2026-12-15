@@ -118,6 +118,110 @@ export async function deleteAccount(id: string): Promise<void> {
   if (error) throwFromError(error)
 }
 
+export type AccountDeleteImpact = {
+  transactions: number
+  transfers: number
+  contributions: number
+}
+
+/** Cuenta cuánto historial se borrará al eliminar la cuenta en cascada. */
+export async function getAccountDeleteImpact(accountId: string): Promise<AccountDeleteImpact> {
+  ensureConfigured()
+  const [txRes, fromRes, toRes, contribRes] = await Promise.all([
+    supabase
+      .from('transactions')
+      .select('id', { count: 'exact', head: true })
+      .eq('account_id', accountId),
+    supabase
+      .from('transfers')
+      .select('id', { count: 'exact', head: true })
+      .eq('from_account_id', accountId),
+    supabase
+      .from('transfers')
+      .select('id', { count: 'exact', head: true })
+      .eq('to_account_id', accountId),
+    supabase
+      .from('goal_contributions')
+      .select('id', { count: 'exact', head: true })
+      .eq('account_id', accountId),
+  ])
+  for (const res of [txRes, fromRes, toRes, contribRes]) {
+    if (res.error) throwFromError(res.error)
+  }
+  return {
+    transactions: txRes.count ?? 0,
+    transfers: (fromRes.count ?? 0) + (toRes.count ?? 0),
+    contributions: contribRes.count ?? 0,
+  }
+}
+
+/**
+ * Borra la cuenta y todo su historial ligado (movimientos, transferencias,
+ * aportaciones a objetivos) y limpia referencias en plantillas.
+ * Intenta RPC atómica; si no existe, cascada en cliente.
+ */
+export async function deleteAccountCascade(accountId: string, userId: string): Promise<void> {
+  ensureConfigured()
+
+  const { error: rpcError } = await supabase.rpc('delete_account_cascade', {
+    p_account_id: accountId,
+  })
+  if (!rpcError) return
+  // Fallback si la migración RPC aún no está aplicada
+  if (!/function|does not exist|schema cache/i.test(rpcError.message)) {
+    throwFromError(rpcError)
+  }
+
+  const { error: contribErr } = await supabase
+    .from('goal_contributions')
+    .delete()
+    .eq('account_id', accountId)
+  if (contribErr) throwFromError(contribErr)
+
+  const { error: txErr } = await supabase.from('transactions').delete().eq('account_id', accountId)
+  if (txErr) throwFromError(txErr)
+
+  const { error: fromErr } = await supabase
+    .from('transfers')
+    .delete()
+    .eq('from_account_id', accountId)
+  if (fromErr) throwFromError(fromErr)
+
+  const { error: toErr } = await supabase.from('transfers').delete().eq('to_account_id', accountId)
+  if (toErr) throwFromError(toErr)
+
+  const { data: templates, error: tplErr } = await supabase
+    .from('transaction_templates')
+    .select('id, account_id, account_splits')
+    .eq('user_id', userId)
+  if (tplErr) throwFromError(tplErr)
+
+  for (const row of templates ?? []) {
+    const rawSplits = Array.isArray(row.account_splits) ? row.account_splits : []
+    const nextSplits = rawSplits.filter((s) => {
+      if (!s || typeof s !== 'object') return false
+      const id = (s as { account_id?: string }).account_id
+      return id !== accountId
+    })
+    const nextAccountId = row.account_id === accountId ? null : row.account_id
+    const splitsChanged = nextSplits.length !== rawSplits.length
+    const accountChanged = nextAccountId !== row.account_id
+    if (!splitsChanged && !accountChanged) continue
+
+    const { error: updErr } = await supabase
+      .from('transaction_templates')
+      .update({
+        account_id: nextAccountId,
+        account_splits: nextSplits.length > 0 ? nextSplits : null,
+      })
+      .eq('id', row.id)
+    if (updErr) throwFromError(updErr)
+  }
+
+  const { error: accErr } = await supabase.from('accounts').delete().eq('id', accountId)
+  if (accErr) throwFromError(accErr)
+}
+
 export async function listCategories(userId: string): Promise<Category[]> {
   ensureConfigured()
   const { data, error } = await supabase

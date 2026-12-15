@@ -522,6 +522,25 @@ button.chip:active {
   color: var(--text-muted);
 }
 
+.account-delete-box {
+  margin-top: var(--space-sm);
+  padding: 0.85rem 0.9rem;
+  border-radius: var(--radius-md);
+  border: 1px solid color-mix(in srgb, var(--danger) 45%, var(--border));
+  background: color-mix(in srgb, var(--danger) 10%, var(--surface-elevated));
+}
+
+.account-delete-impact {
+  margin: 0;
+  padding-left: 1.1rem;
+  color: var(--text);
+  line-height: var(--lh-tight);
+}
+
+.account-delete-impact li + li {
+  margin-top: 0.2rem;
+}
+
 .split-preview-list {
   list-style: none;
   margin: 0;
@@ -2057,6 +2076,21 @@ button.chip:active {
   text-transform: uppercase;
   opacity: 0;
   transition: opacity var(--motion-fast) var(--ease-out);
+}
+
+.money-row-balance {
+  display: block;
+  margin-top: 0.1rem;
+  font-size: var(--text-xs);
+  line-height: var(--lh-tight);
+  text-align: right;
+  max-width: 100%;
+}
+
+.money-row-balance .amount {
+  font-size: inherit;
+  font-weight: var(--fw-semibold);
+  color: var(--text-muted);
 }
 
 @media (hover: hover) and (pointer: fine) {

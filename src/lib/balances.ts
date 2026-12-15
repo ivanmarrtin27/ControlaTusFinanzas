@@ -133,6 +133,79 @@ export function roundMoney(value: number): number {
   return Math.round((value + Number.EPSILON) * 100) / 100
 }
 
+export type RunningBalanceEvent =
+  | {
+      key: string
+      at: string
+      kind: 'tx'
+      id: string
+      delta: number
+    }
+  | {
+      key: string
+      at: string
+      kind: 'transfer'
+      id: string
+      delta: number
+    }
+
+/**
+ * Saldo de la cuenta tras cada evento (orden cronológico ASC).
+ * Claves: `tx:{id}` / `tr:{id}` — útiles con el feed newest-first.
+ */
+export function runningBalancesForAccount(
+  accountId: string,
+  openingBalance: number,
+  transactions: Pick<Transaction, 'id' | 'account_id' | 'type' | 'amount' | 'occurred_at'>[],
+  transfers: Pick<
+    Transfer,
+    'id' | 'from_account_id' | 'to_account_id' | 'amount' | 'occurred_at'
+  >[],
+): Map<string, number> {
+  const events: RunningBalanceEvent[] = []
+
+  for (const tx of transactions) {
+    if (tx.account_id !== accountId) continue
+    const amount = toNumber(tx.amount)
+    events.push({
+      key: `tx:${tx.id}`,
+      at: tx.occurred_at,
+      kind: 'tx',
+      id: tx.id,
+      delta: tx.type === 'income' ? amount : -amount,
+    })
+  }
+
+  for (const tr of transfers) {
+    const amount = toNumber(tr.amount)
+    let delta = 0
+    if (tr.from_account_id === accountId) delta -= amount
+    if (tr.to_account_id === accountId) delta += amount
+    if (delta === 0) continue
+    events.push({
+      key: `tr:${tr.id}`,
+      at: tr.occurred_at,
+      kind: 'transfer',
+      id: tr.id,
+      delta,
+    })
+  }
+
+  events.sort((a, b) => {
+    if (a.at < b.at) return -1
+    if (a.at > b.at) return 1
+    return a.key.localeCompare(b.key)
+  })
+
+  const map = new Map<string, number>()
+  let balance = toNumber(openingBalance)
+  for (const ev of events) {
+    balance = roundMoney(balance + ev.delta)
+    map.set(ev.key, balance)
+  }
+  return map
+}
+
 export function dayBounds(reference = new Date()): { start: Date; end: Date } {
   const start = new Date(reference.getFullYear(), reference.getMonth(), reference.getDate())
   const end = new Date(start)

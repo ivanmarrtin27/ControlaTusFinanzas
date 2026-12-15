@@ -525,6 +525,10 @@ export type Database = {
         Args: { p_payload: Record<string, unknown> }
         Returns: undefined
       }
+      delete_account_cascade: {
+        Args: { p_account_id: string }
+        Returns: Record<string, unknown>
+      }
     }
     Enums: {
       account_type: AccountType

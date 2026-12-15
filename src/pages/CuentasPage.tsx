@@ -26,10 +26,12 @@ import {
 import { ACCOUNT_TYPE_LABELS, ACCOUNT_TYPE_OPTIONS } from '@/lib/labels'
 import {
   createAccount,
-  deleteAccount,
+  deleteAccountCascade,
+  getAccountDeleteImpact,
   MoneyApiError,
   reconcileAccountBalance,
   updateAccount,
+  type AccountDeleteImpact,
 } from '@/lib/moneyApi'
 import type { Account, AccountType } from '@/types/database'
 
@@ -65,6 +67,10 @@ export function CuentasPage() {
   const [showInactive, setShowInactive] = useState(false)
   const [reconcileMode, setReconcileMode] = useState(false)
   const [targetBalance, setTargetBalance] = useState('')
+  const [deleteConfirm, setDeleteConfirm] = useState(false)
+  const [deleteAck, setDeleteAck] = useState(false)
+  const [deleteImpact, setDeleteImpact] = useState<AccountDeleteImpact | null>(null)
+  const [deleteImpactLoading, setDeleteImpactLoading] = useState(false)
 
   const monthStart = useMemo(() => monthStartAsOf(), [])
 
@@ -122,6 +128,9 @@ export function CuentasPage() {
     })
     setFormError(null)
     setReconcileMode(false)
+    setDeleteConfirm(false)
+    setDeleteAck(false)
+    setDeleteImpact(null)
     setTargetBalance(numberToAmountInput(money.balancesByAccount.get(account.id) ?? 0))
     setSheetOpen(true)
   }
@@ -221,24 +230,37 @@ export function CuentasPage() {
     }
   }
 
-  async function handleDelete() {
+  async function openDeleteConfirm() {
     if (!draft.id) return
-    if (!window.confirm('¿Eliminar esta cuenta? Solo es posible si no tiene movimientos ni transferencias.')) {
-      return
+    setDeleteConfirm(true)
+    setDeleteAck(false)
+    setDeleteImpact(null)
+    setDeleteImpactLoading(true)
+    setFormError(null)
+    try {
+      const impact = await getAccountDeleteImpact(draft.id)
+      setDeleteImpact(impact)
+    } catch (err) {
+      setFormError(err instanceof Error ? err.message : 'No se pudo calcular el impacto.')
+      setDeleteConfirm(false)
+    } finally {
+      setDeleteImpactLoading(false)
     }
+  }
+
+  async function handleDelete() {
+    if (!draft.id || !money.userId || !deleteAck) return
     setSaving(true)
     setFormError(null)
     try {
-      await deleteAccount(draft.id)
+      await deleteAccountCascade(draft.id, money.userId)
+      setDeleteConfirm(false)
+      setDeleteAck(false)
       setSheetOpen(false)
-      toast.success('Cuenta eliminada')
+      toast.success('Cuenta eliminada definitivamente')
       await money.refresh()
     } catch (err) {
-      setFormError(
-        err instanceof Error
-          ? `${err.message} (desactívala si tiene historial).`
-          : 'No se pudo eliminar.',
-      )
+      setFormError(err instanceof Error ? err.message : 'No se pudo eliminar.')
     } finally {
       setSaving(false)
     }
@@ -354,7 +376,12 @@ export function CuentasPage() {
       <Sheet
         open={sheetOpen}
         title={draft.id ? 'Editar cuenta' : 'Nueva cuenta'}
-        onClose={() => setSheetOpen(false)}
+        onClose={() => {
+          setSheetOpen(false)
+          setDeleteConfirm(false)
+          setDeleteAck(false)
+          setDeleteImpact(null)
+        }}
         initialFocus="panel"
       >
         <div className="money-form">
@@ -496,10 +523,75 @@ export function CuentasPage() {
 
           <ErrorBanner message={formError} />
 
-          {!reconcileMode ? (
+          {!reconcileMode && deleteConfirm && draft.id ? (
+            <div className="account-delete-box" role="alertdialog" aria-labelledby="account-delete-title">
+              <p id="account-delete-title" className="label" style={{ color: 'var(--danger)' }}>
+                Eliminar definitivamente
+              </p>
+              <p className="text-sm muted" style={{ margin: '0.35rem 0 0.65rem' }}>
+                Se borrará «{draft.name}» de toda la app, con su historial. No se puede deshacer.
+                Si solo quieres ocultarla, desmarca «Cuenta activa» y guarda.
+              </p>
+              {deleteImpactLoading ? (
+                <p className="muted text-sm">Calculando impacto…</p>
+              ) : deleteImpact ? (
+                <ul className="account-delete-impact text-sm">
+                  <li>
+                    <strong>{deleteImpact.transactions}</strong> movimiento
+                    {deleteImpact.transactions === 1 ? '' : 's'}
+                  </li>
+                  <li>
+                    <strong>{deleteImpact.transfers}</strong> transferencia
+                    {deleteImpact.transfers === 1 ? '' : 's'}
+                  </li>
+                  <li>
+                    <strong>{deleteImpact.contributions}</strong> aportación
+                    {deleteImpact.contributions === 1 ? '' : 'es'} a objetivos
+                  </li>
+                </ul>
+              ) : null}
+              <label className="check-row" style={{ marginTop: '0.65rem' }}>
+                <input
+                  type="checkbox"
+                  className="checkbox"
+                  checked={deleteAck}
+                  onChange={(e) => setDeleteAck(e.target.checked)}
+                />
+                <span>Entiendo que no se puede deshacer</span>
+              </label>
+              <div className="form-actions" style={{ marginTop: '0.75rem' }}>
+                <Button
+                  type="button"
+                  variant="secondary"
+                  onClick={() => {
+                    setDeleteConfirm(false)
+                    setDeleteAck(false)
+                  }}
+                  disabled={saving}
+                >
+                  Cancelar
+                </Button>
+                <Button
+                  type="button"
+                  variant="destructive"
+                  onClick={() => void handleDelete()}
+                  disabled={saving || !deleteAck || deleteImpactLoading}
+                >
+                  {saving ? 'Eliminando…' : 'Eliminar para siempre'}
+                </Button>
+              </div>
+            </div>
+          ) : null}
+
+          {!reconcileMode && !deleteConfirm ? (
             <div className="form-actions">
               {draft.id ? (
-                <Button type="button" variant="destructive" onClick={() => void handleDelete()} disabled={saving}>
+                <Button
+                  type="button"
+                  variant="destructive"
+                  onClick={() => void openDeleteConfirm()}
+                  disabled={saving}
+                >
                   Eliminar
                 </Button>
               ) : (

@@ -188,13 +188,22 @@ export function TransactionForm({
   )
 
   const parsedAmount = parseUserAmount(values.amount)
-  const splitPreview = useMemo(() => {
-    if (!activeTemplate || isEdit) return []
-    const splits = normalizeTemplateSplits(activeTemplate)
+  const multiAccountTemplate =
+    !isEdit && activeTemplate != null && isMultiAccountTemplate(activeTemplate)
+
+  /** Tramos de plantilla multi-cuenta (siempre, con o sin importe). */
+  const templateSplitRows = useMemo(() => {
+    if (!multiAccountTemplate || !activeTemplate) return []
+    const splits = normalizeTemplateSplits(activeTemplate).filter(
+      (s) => !activeAccounts.size || activeAccounts.has(s.account_id),
+    )
     if (splits.length <= 1) return []
-    if (parsedAmount == null || parsedAmount <= 0) return []
-    return distributeAmount(parsedAmount, splits, activeAccounts)
-  }, [activeTemplate, parsedAmount, activeAccounts, isEdit])
+    const hasAmount = parsedAmount != null && parsedAmount > 0
+    const legs = hasAmount
+      ? distributeAmount(parsedAmount!, splits, activeAccounts)
+      : splits.map((s) => ({ ...s, amount: 0 }))
+    return legs
+  }, [multiAccountTemplate, activeTemplate, parsedAmount, activeAccounts])
 
   function toggleTag(tagId: string) {
     setValues((v) => {
@@ -314,8 +323,6 @@ export function TransactionForm({
   }
 
   const toneClass = values.type === 'income' ? 'money-form--income' : 'money-form--expense'
-  const multiSplit = splitPreview.length > 1
-
   return (
     <form
       id={formId}
@@ -395,19 +402,20 @@ export function TransactionForm({
         enterKeyHint="next"
       />
 
-      <div className="form-grid-2">
-        <Select
-          label="Cuenta"
-          name="account_id"
-          value={values.account_id}
-          onChange={(e) => {
-            setActiveTemplate(null)
-            setValues((v) => ({ ...v, account_id: e.target.value }))
-          }}
-          options={accountOptions}
-          placeholder={accountOptions.length ? undefined : 'Crea una cuenta primero'}
-          disabled={multiSplit}
-        />
+      <div className={multiAccountTemplate ? 'field' : 'form-grid-2'}>
+        {!multiAccountTemplate ? (
+          <Select
+            label="Cuenta"
+            name="account_id"
+            value={values.account_id}
+            onChange={(e) => {
+              setActiveTemplate(null)
+              setValues((v) => ({ ...v, account_id: e.target.value }))
+            }}
+            options={accountOptions}
+            placeholder={accountOptions.length ? undefined : 'Crea una cuenta primero'}
+          />
+        ) : null}
         <Select
           label="Categoría"
           name="category_id"
@@ -423,11 +431,9 @@ export function TransactionForm({
         />
       </div>
 
-      {!isEdit && activeTemplate && isMultiAccountTemplate(activeTemplate) ? (
+      {multiAccountTemplate ? (
         <p className="muted split-hint text-sm" style={{ margin: '-0.35rem 0 0' }}>
-          {multiSplit
-            ? 'La cuenta se reparte según la plantilla (ver vista previa abajo).'
-            : 'Introduce el importe para ver cómo se reparte entre cuentas.'}
+          Se repartirá según la plantilla (sin elegir una sola cuenta).
         </p>
       ) : null}
 
@@ -450,23 +456,33 @@ export function TransactionForm({
         </div>
       ) : null}
 
-      {splitPreview.length > 1 ? (
+      {templateSplitRows.length > 1 ? (
         <div className="split-preview" aria-live="polite">
           <p className="split-preview-title">Distribución</p>
           <ul className="split-preview-list">
-            {splitPreview.map((leg) => {
+            {templateSplitRows.map((leg) => {
               const account = accounts.find((a) => a.id === leg.account_id)
+              const showEuro = parsedAmount != null && parsedAmount > 0 && leg.amount > 0
               return (
                 <li key={leg.account_id}>
                   <span>
                     {account?.name ?? 'Cuenta'}{' '}
                     <span className="muted">({leg.percentage}%)</span>
                   </span>
-                  <span className="mono">{formatMoney(leg.amount, currency)}</span>
+                  {showEuro ? (
+                    <span className="amount amount-sm">{formatMoney(leg.amount, currency)}</span>
+                  ) : (
+                    <span className="muted text-sm">{leg.percentage}%</span>
+                  )}
                 </li>
               )
             })}
           </ul>
+          {!(parsedAmount != null && parsedAmount > 0) ? (
+            <p className="muted text-sm" style={{ margin: '0.45rem 0 0' }}>
+              Introduce el importe para ver los euros de cada tramo.
+            </p>
+          ) : null}
         </div>
       ) : null}
 

@@ -17,6 +17,7 @@ import { Input } from '@/components/ui/Input'
 import { Select } from '@/components/ui/Select'
 import { Sheet } from '@/components/ui/Sheet'
 import { MoneyListSkeleton } from '@/components/ui/Skeleton'
+import { runningBalancesForAccount, toNumber } from '@/lib/balances'
 import { formatMoney } from '@/lib/currency'
 import { formatShortDate } from '@/lib/dates'
 import {
@@ -263,6 +264,19 @@ export function MovimientosPage() {
     items.sort((a, b) => (a.at < b.at ? 1 : a.at > b.at ? -1 : 0))
     return items
   }, [filteredTx, filteredTransfers, typeFilter])
+
+  /** Saldo de la cuenta filtrada tras cada fila (extracto bancario). */
+  const runningByKey = useMemo(() => {
+    if (!accountId) return null
+    const account = money.accountsById.get(accountId)
+    if (!account) return null
+    return runningBalancesForAccount(
+      accountId,
+      toNumber(account.opening_balance),
+      money.transactions,
+      money.transfers,
+    )
+  }, [accountId, money.accountsById, money.transactions, money.transfers])
 
   function closeMoneySheet() {
     setSheetMode(null)
@@ -700,11 +714,20 @@ export function MovimientosPage() {
                     </span>
                     <span className="money-row-end">
                       <span
-                        className={`amount${tx.type === 'expense' ? ' amount-expense' : ' amount-income'}`}
+                        className={`amount amount-row${tx.type === 'expense' ? ' amount-expense' : ' amount-income'}`}
                       >
                         {formatMoney(signed, currency)}
                       </span>
-                      <span className="money-row-hint muted">Editar</span>
+                      {runningByKey ? (
+                        <span className="money-row-balance muted">
+                          Saldo ·{' '}
+                          <span className="amount amount-sm">
+                            {formatMoney(runningByKey.get(`tx:${tx.id}`) ?? 0, currency)}
+                          </span>
+                        </span>
+                      ) : (
+                        <span className="money-row-hint muted">Editar</span>
+                      )}
                     </span>
                   </button>
                 )
@@ -713,6 +736,12 @@ export function MovimientosPage() {
               const tr = item.transfer
               const from = money.accountsById.get(tr.from_account_id)?.name ?? 'Origen'
               const to = money.accountsById.get(tr.to_account_id)?.name ?? 'Destino'
+              const transferSigned =
+                accountId && tr.from_account_id === accountId
+                  ? -tr.amount
+                  : accountId && tr.to_account_id === accountId
+                    ? tr.amount
+                    : tr.amount
               return (
                 <button
                   key={`tr-${tr.id}`}
@@ -736,8 +765,19 @@ export function MovimientosPage() {
                     </span>
                   </span>
                   <span className="money-row-end">
-                    <span className="amount">{formatMoney(tr.amount, currency)}</span>
-                    <span className="money-row-hint muted">Editar</span>
+                    <span className="amount amount-row amount-transfer">
+                      {formatMoney(transferSigned, currency)}
+                    </span>
+                    {runningByKey ? (
+                      <span className="money-row-balance muted">
+                        Saldo ·{' '}
+                        <span className="amount amount-sm">
+                          {formatMoney(runningByKey.get(`tr:${tr.id}`) ?? 0, currency)}
+                        </span>
+                      </span>
+                    ) : (
+                      <span className="money-row-hint muted">Editar</span>
+                    )}
                   </span>
                 </button>
               )
