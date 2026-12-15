@@ -60,6 +60,17 @@
   }
 }
 
+@keyframes gd-route-mark-in {
+  from {
+    opacity: 0.55;
+    transform: scale(0.9);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
 /* Page route enter — opacity only so fixed sheets aren't trapped by transform.
    Keep short: long fades + child fade-ups feel like chrome/layout jumping. */
 .page-transition {
@@ -252,7 +263,8 @@
   .cat-bar-fill,
   .vs-bar-income,
   .vs-bar-expense,
-  .rail-link.active::before {
+  .rail-link.active::before,
+  .transfer-route-mark {
     animation: none !important;
     transition: none !important;
   }

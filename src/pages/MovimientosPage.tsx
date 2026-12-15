@@ -3,6 +3,7 @@ import { Link, useNavigate, useSearchParams } from 'react-router-dom'
 import { useAuth } from '@/contexts/AuthContext'
 import { useToast } from '@/contexts/ToastContext'
 import { useMoneyData } from '@/hooks/useMoneyData'
+import { IconArrowRight } from '@/components/layout/icons'
 import { ConfigBanner } from '@/components/money/ConfigBanner'
 import { TemplateChips } from '@/components/money/TemplateChips'
 import {
@@ -758,7 +759,7 @@ export function MovimientosPage() {
                       <span className="money-row-route">
                         <span className="money-row-account">{from}</span>
                         <span className="money-row-route-arrow" aria-hidden="true">
-                          →
+                          <IconArrowRight className="money-row-route-arrow-icon" />
                         </span>
                         <span className="money-row-account">{to}</span>
                       </span>

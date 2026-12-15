@@ -1569,29 +1569,49 @@ button.chip:active {
 
 .transfer-route-connector {
   display: flex;
+  flex-direction: column;
   justify-content: center;
   align-items: center;
+  gap: 0.2rem;
   margin: 0.05rem 0;
   color: var(--text-muted);
   pointer-events: none;
+}
+
+.transfer-route-rail {
+  display: block;
+  width: 1.5px;
+  height: 0.42rem;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--info) 42%, transparent);
+  flex: 0 0 auto;
 }
 
 .transfer-route-mark {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 2.125rem;
-  height: 2.125rem;
+  width: 2.25rem;
+  height: 2.25rem;
   border-radius: var(--radius-full);
-  background: color-mix(in srgb, var(--info) 16%, var(--surface));
+  background:
+    radial-gradient(
+      circle at 35% 30%,
+      color-mix(in srgb, var(--info) 28%, var(--surface)),
+      color-mix(in srgb, var(--info) 12%, var(--surface)) 70%
+    );
   color: var(--info);
-  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--info) 28%, transparent);
+  box-shadow:
+    inset 0 0 0 1px color-mix(in srgb, var(--info) 32%, transparent),
+    0 1px 2px color-mix(in srgb, var(--info) 12%, transparent);
+  animation: gd-route-mark-in var(--motion-med, 0.45s) var(--ease-out, ease-out) both;
 }
 
-.transfer-route-chevron {
+.transfer-route-arrow {
   width: 1.05rem;
   height: 1.05rem;
   transform: rotate(90deg);
+  transform-origin: center;
 }
 
 .transfer-details {
@@ -1619,11 +1639,18 @@ button.chip:active {
   }
 
   .transfer-route-connector {
+    flex-direction: row;
+    gap: 0.28rem;
     margin: 0;
-    padding-bottom: calc((var(--tap-min) - 2.125rem) / 2);
+    padding-bottom: calc((var(--tap-min) - 2.25rem) / 2);
   }
 
-  .transfer-route-chevron {
+  .transfer-route-rail {
+    width: 0.48rem;
+    height: 1.5px;
+  }
+
+  .transfer-route-arrow {
     transform: none;
   }
 }
@@ -2150,8 +2177,8 @@ button.chip:active {
 .money-row-route {
   display: flex;
   flex-wrap: wrap;
-  align-items: baseline;
-  gap: 0.15rem 0.35rem;
+  align-items: center;
+  gap: 0.2rem 0.35rem;
   min-width: 0;
 }
 
@@ -2162,8 +2189,21 @@ button.chip:active {
 }
 
 .money-row-route-arrow {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
   flex: 0 0 auto;
-  color: var(--text-neutral);
+  width: 1.15rem;
+  height: 1.15rem;
+  border-radius: var(--radius-full);
+  color: color-mix(in srgb, var(--info) 78%, var(--text-muted));
+  background: color-mix(in srgb, var(--info) 11%, transparent);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--info) 22%, transparent);
+}
+
+.money-row-route-arrow-icon {
+  width: 0.72rem;
+  height: 0.72rem;
 }
 
 @media (max-width: 419px) {

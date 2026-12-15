@@ -208,6 +208,16 @@ export function IconChevron(props: IconProps) {
   )
 }
 
+/** Single-direction route arrow (transfer from → to). */
+export function IconArrowRight(props: IconProps) {
+  return (
+    <svg {...mergeProps(props)}>
+      <path d="M4 12h13" />
+      <path d="M13 6.5 19.5 12 13 17.5" />
+    </svg>
+  )
+}
+
 export function IconClose(props: IconProps) {
   return (
     <svg {...mergeProps(props)}>
